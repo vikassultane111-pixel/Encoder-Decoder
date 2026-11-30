@@ -951,9 +951,125 @@
             );
         };
 
+        const JwtDebuggerTab = memo(({ isDark, setToast }) => {
+            const [token, setToken] = useState('');
+            const [secret, setSecret] = useState('');
+            const [parsed, setParsed] = useState({ header: null, payload: null, sigValid: null, error: null });
+
+            useEffect(() => {
+                const verifyToken = async () => {
+                    if (!token.trim()) { setParsed({ header: null, payload: null, sigValid: null, error: null }); return; }
+                    const parts = token.trim().split('.');
+                    if (parts.length !== 3 && parts.length !== 2) {
+                        setParsed({ header: null, payload: null, sigValid: null, error: "Invalid JWT Format" });
+                        return;
+                    }
+                    
+                    try {
+                        const dec = (s) => {
+                            let b = s.replace(/-/g, '+').replace(/_/g, '/');
+                            while (b.length % 4) b += '=';
+                            const binStr = atob(b);
+                            const bytes = new Uint8Array(binStr.length);
+                            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                            return new TextDecoder('utf-8').decode(bytes);
+                        };
+                        
+                        const headerStr = dec(parts[0]);
+                        const payloadStr = dec(parts[1]);
+                        
+                        const header = JSON.parse(headerStr);
+                        const payload = JSON.parse(payloadStr);
+                        
+                        let sigValid = null;
+                        if (secret && parts.length === 3 && header.alg === 'HS256') {
+                            const encoder = new TextEncoder();
+                            const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+                            const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(parts[0] + '.' + parts[1]));
+                            const expectedSig = btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                            sigValid = expectedSig === parts[2];
+                        }
+                        
+                        setParsed({ header, payload, sigValid, error: null });
+                    } catch (e) {
+                        setParsed({ header: null, payload: null, sigValid: null, error: "Malformed Token (Failed to decode JSON)" });
+                    }
+                };
+                verifyToken();
+            }, [token, secret]);
+
+            return (
+                <div className="flex flex-col lg:flex-row gap-4 h-full w-full animate-fade-in pb-6 overflow-y-auto custom-scrollbar">
+                    <div className="flex-1 flex flex-col min-h-[300px] lg:min-h-0">
+                        <div className="app-panel flex flex-col h-full overflow-hidden">
+                            <div className={`px-4 py-2 border-b flex items-center justify-between gap-2 font-semibold text-xs ${isDark ? 'border-slate-800 bg-slate-800/40 text-slate-300' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
+                                <span className="flex items-center gap-2"><Icons.Lock size={14} className="text-slate-400"/> Encoded Token</span>
+                                <button onClick={() => copyToClipboard(token, setToast)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 opacity-60 hover:opacity-100 transition-colors" title="Copy Token"><Icons.Copy size={14}/></button>
+                            </div>
+                            <textarea 
+                                value={token}
+                                onChange={e => setToken(e.target.value)}
+                                className={`w-full flex-1 p-4 font-mono text-[13px] leading-relaxed resize-none outline-none custom-scrollbar break-all ${isDark ? 'bg-transparent text-slate-300 placeholder-slate-600' : 'bg-transparent text-slate-700 placeholder-slate-400'}`}
+                                placeholder="Paste JWT here..."
+                                spellCheck="false"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex-1 flex flex-col min-h-[500px] lg:min-h-0 gap-4">
+                        <div className="app-panel flex flex-col shrink-0">
+                            <div className={`px-4 py-2 border-b font-semibold text-xs text-red-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
+                                <div>HEADER <span className="opacity-60 text-[10px] font-mono ml-2 hidden sm:inline">ALGORITHM & TOKEN TYPE</span></div>
+                            </div>
+                            <pre className={`m-0 p-4 font-mono text-[13px] overflow-auto custom-scrollbar max-h-48 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
+                                 dangerouslySetInnerHTML={{ __html: parsed.error ? `<span class="text-red-500">${parsed.error}</span>` : (parsed.header ? syntaxHighlight(JSON.stringify(parsed.header, null, 2)) : '<span class="opacity-50">Provide a valid token...</span>') }}>
+                            </pre>
+                        </div>
+
+                        <div className="app-panel flex flex-col flex-1 min-h-[150px]">
+                            <div className={`px-4 py-2 border-b font-semibold text-xs text-purple-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
+                                <div>PAYLOAD <span className="opacity-60 text-[10px] font-mono ml-2 hidden sm:inline">DATA</span></div>
+                            </div>
+                            <pre className={`m-0 p-4 font-mono text-[13px] overflow-auto flex-1 custom-scrollbar ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
+                                 dangerouslySetInnerHTML={{ __html: parsed.error ? '' : (parsed.payload ? syntaxHighlight(JSON.stringify(parsed.payload, null, 2)) : '') }}>
+                            </pre>
+                        </div>
+
+                        <div className="app-panel flex flex-col shrink-0">
+                            <div className={`px-4 py-2 border-b font-semibold text-xs text-cyan-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
+                                <span>VERIFY SIGNATURE</span>
+                                {parsed.sigValid === true && <span className="px-1.5 py-0.5 rounded text-[10px] bg-green-500/10 text-green-500 border border-green-500/20">Signature Verified</span>}
+                                {parsed.sigValid === false && <span className="px-1.5 py-0.5 rounded text-[10px] bg-red-500/10 text-red-500 border border-red-500/20">Invalid Signature</span>}
+                            </div>
+                            <div className={`p-4 font-mono text-[13px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                                {parsed.header && parsed.header.alg !== 'HS256' && (
+                                    <div className="mb-3 text-xs text-amber-500 bg-amber-500/10 p-2 rounded border border-amber-500/20">
+                                        Note: Client-side verification is currently limited to HS256 algorithm. Found: {parsed.header.alg}
+                                    </div>
+                                )}
+                                <div className="flex items-center gap-2 mb-2">
+                                    <span className="opacity-70">HMACSHA256(</span>
+                                    <span className="opacity-40 hidden sm:inline">base64UrlEncode(header) + "." + base64UrlEncode(payload),</span>
+                                </div>
+                                <input 
+                                    type="text"
+                                    value={secret}
+                                    onChange={e => setSecret(e.target.value)}
+                                    placeholder="your-256-bit-secret"
+                                    disabled={parsed.header && parsed.header.alg !== 'HS256'}
+                                    className={`w-full p-2.5 text-cyan-500 font-bold outline-none rounded border focus:border-cyan-500/50 transition-colors ${isDark ? 'bg-slate-900 border-slate-700 disabled:opacity-50' : 'bg-slate-50 border-slate-300 disabled:opacity-50'}`}
+                                />
+                                <div className="mt-2 opacity-70">)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        });
+
         const DiffCheckerTab = memo(({ isDark, setToast }) => {
-            const [leftText, setLeftText] = useState('{\n  "user": "rahul_dev",\n  "role": "user",\n  "permissions": ["read"],\n  "isAdmin": false\n}');
-            const [rightText, setRightText] = useState('{\n  "user": "shiva_sec",\n  "role": "superadmin",\n  "permissions": ["read", "write", "delete"],\n  "isAdmin": true\n}');
+            const [leftText, setLeftText] = useState('');
+            const [rightText, setRightText] = useState('');
 
             const diffLines = useMemo(() => {
                 const aLines = leftText.split(/\r?\n/);
@@ -2408,7 +2524,7 @@
             );
         };
 
-        const DEFAULT_WORKSPACE = { id: 1, name: 'Main Payload', input: '', output: '', mode: 'decode', category: 'encoders', algo: 'base64', caesarShift: 13, vigenereKey: 'KEY', strUtilMode: 'upper', expectedHash: '', secretKey: 'shiva_secret_2026' };
+        const DEFAULT_WORKSPACE = { id: 1, name: 'Main Payload', input: '', output: '', mode: 'decode', category: 'encoders', algo: 'base64', caesarShift: 13, vigenereKey: 'KEY', strUtilMode: 'upper', expectedHash: '', secretKey: '' };
 
         function App() {
             const [theme, setTheme] = useState(() => {
@@ -2567,7 +2683,9 @@
                                     if (Date.now() - eventTimeMs > ACTIVE_TTL) return;
 
                                     const data = JSON.parse(outer.message);
-                                    if (!data || !data.deviceId) return;
+                                    if (!data) return;
+
+                                    if (!data.deviceId) return;
 
                                     if (data.type === 'leave') {
                                         peerRegistry.delete(data.deviceId);
@@ -2840,7 +2958,7 @@
             };
 
             return (
-                <div className="flex flex-col h-full w-full overflow-hidden select-none">
+                <div className="flex flex-col h-full w-full overflow-hidden select-none relative">
                     
                     {/* TOP APPLICATION BAR */}
                     <header className={`h-12 sm:h-14 border-b px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
@@ -2882,7 +3000,7 @@
                                                 </div>
                                             ))}
                                         </div>
-                                        <div className="text-[9px] opacity-50 font-mono break-all border-t pt-1.5 border-slate-700/40">
+                                        <div className="text-[9px] opacity-50 font-mono break-all pt-1.5 border-t mt-2 border-slate-700/40 text-center">
                                             ID: {currentUserId || 'Initializing...'}
                                         </div>
                                     </div>
@@ -2917,6 +3035,9 @@
                         <div className="flex shrink-0">
                             <button onClick={() => setActiveTab('decoderx')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'decoderx' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
                                 <Icons.Terminal size={13}/> <span>Editor</span>
+                            </button>
+                            <button onClick={() => setActiveTab('jwt')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'jwt' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+                                <Icons.Lock size={13}/> <span>JWT</span>
                             </button>
                             <button onClick={() => setActiveTab('curl')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'curl' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
                                 <Icons.Layers size={13}/> <span>cURL</span>
@@ -3060,15 +3181,30 @@
                                 </div>
                             ) : activeTab === 'curl' ? (
                                 <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.Layers size={13}/> cURL Inspector</div>
+                            ) : activeTab === 'jwt' ? (
+                                <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.Lock size={13}/> JWT Debugger</div>
                             ) : (
                                 <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.GitCompare size={13}/> Payload Diff</div>
                             )}
 
-                            {activeTab !== 'diff' && (
+                            {activeTab !== 'diff' && activeTab !== 'jwt' && (
                                 <div className="flex items-center gap-1.5 ml-auto shrink-0">
                                     <input type="file" ref={fileInputRef} onChange={handleGlobalFileLoad} className="hidden" accept=".txt,.json,.xml,.csv,.log,.md,.bin,.key,.pem" />
                                     <button onClick={() => fileInputRef.current.click()} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-600 hover:bg-slate-100'}`}><Icons.Upload size={12} /> <span className="hidden xs:inline">Import</span></button>
-                                    <button onClick={handleGlobalClear} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Clear</span></button>
+                                    <button onClick={() => {
+                                        if (activeTab === 'decoderx') updateWorkspace(activeWorkspaceId, { input: '', output: '', expectedHash: '' });
+                                        else if (activeTab === 'curl') { setCurlInput(''); setCurlParsed(null); }
+                                        setGlobalClearKey(prev => prev + 1);
+                                        setToast("Cleared");
+                                    }} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Clear</span></button>
+                                </div>
+                            )}
+                            {activeTab === 'jwt' && (
+                                <div className="flex items-center gap-1.5 ml-auto shrink-0">
+                                    <button onClick={() => {
+                                        setGlobalClearKey(prev => prev + 1);
+                                        setToast("Cleared");
+                                    }} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Reset Token</span></button>
                                 </div>
                             )}
                         </div>
@@ -3099,6 +3235,9 @@
                                         setParsedResults={setCurlParsed}
                                         onSendToEditor={handleSendFromCurlToEditor}
                                     />
+                                </div>
+                                <div className={activeTab === 'jwt' ? "block h-full animate-fade-in" : "hidden"}>
+                                    <JwtDebuggerTab key={globalClearKey} isDark={isDark} setToast={setToast} />
                                 </div>
                                 <div className={activeTab === 'diff' ? "block h-full animate-fade-in" : "hidden"}>
                                     <DiffCheckerTab key={globalClearKey} isDark={isDark} setToast={setToast} />
