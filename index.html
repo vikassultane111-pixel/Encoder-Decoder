@@ -210,6 +210,158 @@
             position: relative;
             transition: all 0.2s ease;
         }
+
+        /* Keep the editor's split layout and use the same controls in the inspectors. */
+        :root {
+            --shadow-panel: 0 1px 3px #0f172a08;
+            --dx-strip: #f8fafc;
+            --dx-edge: #cbd5e1;
+            --dx-active: #1d4ed8;
+            --dx-bad: #be123c;
+            --dx-good: #047857;
+        }
+        html.dark {
+            --shadow-panel: 0 2px 5px #02061722;
+            --dx-strip: #151f33;
+            --dx-edge: #334155;
+            --dx-active: #60a5fa;
+            --dx-bad: #fda4af;
+            --dx-good: #6ee7b7;
+        }
+        .app-panel { transition: border-color .15s, box-shadow .15s; }
+        .app-panel:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px #3b82f61a; }
+        .editor-container textarea::placeholder, .dx-tools ::placeholder { color: #64748b; opacity: 1; }
+        .dark .editor-container textarea::placeholder, .dark .dx-tools ::placeholder { color: #8596b0; }
+        .dx-nav { align-self: stretch; display: flex; gap: 2px; flex-shrink: 0; }
+        .dx-nav button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 12px 0;
+            font-size: 12px; font-weight: 500; color: var(--text-secondary);
+            border-bottom: 2px solid transparent; transition: background .15s, color .15s;
+        }
+        .dx-nav button:hover { background: #64748b12; color: var(--text-primary); }
+        .dx-nav button[aria-pressed="true"] { color: var(--dx-active); background: #3b82f60c; border-color: var(--accent); }
+        .dx-tools {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+            color: var(--text-primary); font-size: 13px; line-height: 1.5;
+        }
+        .dx-tools .app-panel { min-width: 0; overflow: hidden; }
+        .dx-tools .dx-heading button:focus-visible, .dx-tools .dx-choice button:focus-visible { outline: 2px solid var(--accent); }
+        .dx-heading {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+            padding: 7px 14px; min-height: 44px; flex: none; background: var(--dx-strip); border-bottom: 1px solid var(--border-color);
+        }
+        .dx-heading h2, .dx-heading label:not(.dx-picker) {
+            display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 11px;
+            text-transform: uppercase; letter-spacing: .055em; margin: 0;
+        }
+        .dx-heading label > svg, .dx-heading h2 > svg { color: var(--dx-active); }
+        .dx-actions, .dx-icon, .dx-action { display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+        .dx-icon, .dx-action {
+            height: 28px; min-width: 28px; border-radius: 5px; font-size: 11px; font-weight: 500;
+            color: var(--text-secondary); transition: background .15s, color .15s;
+        }
+        .dx-action { padding: 0 9px; background: var(--panel-bg); border: 1px solid var(--dx-edge); cursor: pointer; }
+        .dx-icon:disabled { opacity: .4; cursor: default; }
+        .dx-icon:hover:not(:disabled), .dx-action:hover { background: #3b82f61a; color: var(--dx-active); }
+        .dx-choice { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; border: 1px solid var(--border-color); background: var(--app-bg); }
+        .dx-choice button { color: var(--text-secondary); font-weight: 500; font-size: 12px; border-radius: 4px; padding: 5px 12px; }
+        .dx-choice button:hover { color: var(--dx-active); }
+        .dx-choice button[aria-pressed="true"] { background: #3b82f61f; color: var(--dx-active); }
+        .dx-picker { position: relative; overflow: hidden; }
+        .dx-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .dx-picker:focus-within { outline: 2px solid var(--accent); }
+        .dx-entry { padding: 22px; }
+        .dx-field { position: relative; margin: 16px 0 8px; }
+        .dx-field .dx-icon { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); }
+        .dx-tools code, .dx-tools pre, .dx-field input, .dx-verify input, .dx-token textarea, .dx-claim time {
+            font-family: 'JetBrains Mono', monospace; font-variant-ligatures: none; user-select: text;
+        }
+        .dx-field input, .dx-verify input {
+            display: block; width: 100%; padding: 14px 42px 14px 14px; color: var(--text-primary);
+            background: var(--app-bg); border: 1px solid var(--dx-edge); border-radius: 7px; font-size: clamp(15px,1.55vw,22px);
+        }
+        .dx-field input:focus, .dx-verify input:focus { border-color: var(--accent); }
+        .dx-field input[aria-invalid="true"] { border-color: var(--dx-bad); }
+        .dx-tools p, .dx-token-info, .dx-claim-summary { margin: 0; color: var(--text-secondary); font-size: 12px; }
+        .dx-row {
+            display: grid; grid-template-columns: minmax(90px,1fr) auto 28px; gap: 12px; align-items: center;
+            padding: 14px 20px; border-top: 1px solid var(--border-color);
+        }
+        .dx-row span { font-size: 12px; color: var(--text-secondary); }
+        .dx-row code { text-align: right; overflow-wrap: anywhere; }
+        .dx-row:hover { background: var(--dx-strip); }
+        .dx-jwt { height: 100%; min-height: 490px; }
+        .dx-stack { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 14px; }
+        .dx-stack > section { flex-shrink: 0; }
+        .dx-stack .dx-token, .dx-stack .dx-payload { flex: 1 0 138px; display: flex; flex-direction: column; }
+        .dx-token textarea {
+            resize: none; flex: 1 1 0; width: 100%; min-height: 120px; background: transparent; color: var(--text-primary);
+            padding: 16px; overflow-wrap: anywhere; word-break: break-all; line-height: 1.75;
+        }
+        .dx-token-info, .dx-claim-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .dx-token-info { padding: 10px 14px; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
+        .dx-token-info code, .dx-claim code { color: var(--dx-active); }
+        .dx-hint, .dx-claims, .dx-verify { padding: 14px 16px; }
+        .dx-claim-summary { justify-content: space-between; }
+        .dx-claim {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 12px; gap: 6px;
+            padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-color);
+        }
+        .dx-claim span:last-child { text-align: right; color: var(--text-secondary); white-space: nowrap; }
+        .dx-claim time { font-size: 12px; }
+        .dx-jwt .dx-choice button { padding: 3px 8px; font-size: 11px; }
+        .dx-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; background: #64748b20; color: var(--text-secondary); border-radius: 5px; }
+        .dx-bad, .dx-tools .dx-error { color: var(--dx-bad); }
+        .dx-bad { background: #f43f5e18; }
+        .dx-good { color: var(--dx-good); background: #10b98118; }
+        .dx-notice { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .dx-dot { width: 7px; height: 7px; border-radius: 50%; background: #fb7185; }
+        .dx-payload .dx-dot { background: #a78bfa; }
+        .dx-signature .dx-dot { background: #06b6d4; }
+        .dx-json pre { margin: 0; padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; line-height: 1.65; }
+        .dx-header pre { max-height: 16vh; }
+        .dx-verify code { display: block; max-height: 48px; overflow: auto; overflow-wrap: anywhere; margin-bottom: 10px; color: var(--text-secondary); font-size: 12px; }
+        .dx-verify input { padding: 9px 10px; margin-bottom: 8px; font-size: 13px; }
+        @media (max-width: 1179px) {
+            .dx-nav button { padding-inline: 8px; }
+            .dx-nav .dx-long { display: none; }
+        }
+        @media (min-width: 1024px) and (max-width: 1079px) {
+            .dx-nav button { padding-inline: 5px; }
+        }
+        @media (max-width: 939px) {
+            header.dx-bar { height: auto; padding-top: 7px; flex-wrap: wrap; row-gap: 4px; }
+            .dx-bar h1 { white-space: nowrap; }
+            .dx-nav { order: 3; width: 100%; justify-content: space-between; }
+            .dx-nav button { flex: 1; padding: 8px 2px; }
+            .dx-tools { grid-template-columns: minmax(0, 1fr); height: auto; gap: 12px; padding-bottom: 16px; }
+            .dx-time { max-width: 660px; margin: auto; }
+            .dx-entry { padding: 16px; }
+            .dx-row { padding: 9px 14px; }
+            .dx-stack .dx-token { flex-basis: 256px; }
+            .dx-stack .dx-payload { flex-basis: auto; }
+            .dx-payload pre { max-height: 50vh; }
+            .dx-header pre { max-height: 32vh; }
+        }
+        @media (max-width: 520px) {
+            .dx-heading { padding-inline: 10px; }
+            .dx-heading h2, .dx-heading label:not(.dx-picker) { font-size: 10px; gap: 5px; }
+            .dx-choice button { padding-inline: 8px; }
+            .dx-row { grid-template-columns: 1fr 28px; gap: 3px; }
+            .dx-row span { grid-column: 1 / -1; font-size: 11px; }
+            .dx-row code { text-align: left; }
+            .dx-claim { grid-template-columns: 1fr auto; }
+            .dx-claim time { grid-row: 2; grid-column: 1 / -1; }
+            .dx-claim span:last-child { grid-column: 2; grid-row: 1; }
+            .dx-field input { font-size: 14px; padding-left: 10px; }
+            .dx-nav button { font-size: 11px; gap: 4px; }
+        }
+        @media (max-width: 369px) {
+            .dx-nav button svg { display: none; }
+            .dx-entry { padding-inline: 10px; }
+            .dx-heading h2 > svg, .dx-heading label > svg { display: none; }
+        }
+
     </style>
 </head>
 <body>
@@ -265,6 +417,11 @@
             Database: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5V19A9 3 0 0 0 21 19V5"></path><path d="M3 12A9 3 0 0 0 21 12"></path></svg> ),
             Activity: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg> ),
             Search: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> ),
+            Calendar: ({ size = 16 }) => (
+                <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>
+                </svg>
+            ),
             Clock: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ),
             Type: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg> ),
             Wifi: ({ size = 16, className }) => ( <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg> ),
@@ -388,7 +545,7 @@
             { id: 'extract_ips', category: 'extractors', name: 'Extract IPs', icon: <Icons.Search size={14} />, desc: 'Scrape and deduplicate IPv4 & IPv6 addresses from logs' },
             { id: 'extract_urls', category: 'extractors', name: 'Extract URLs', icon: <Icons.Search size={14} />, desc: 'Extract all HTTP/HTTPS endpoints from raw text/code' },
             { id: 'extract_secrets', category: 'extractors', name: 'Extract Secrets', icon: <Icons.Search size={14} />, desc: 'Scrape emails, JWTs, AWS keys & API secrets from text' },
-            { id: 'epoch', category: 'utilities', name: 'Epoch Converter', icon: <Icons.Clock size={14} />, desc: 'Convert Unix timestamps (sec/ms) to UTC, Local & ISO time' },
+            { id: 'epoch', category: 'utilities', name: 'Epoch Converter', icon: <Icons.Clock size={14} />, desc: 'Time converter · Unix timestamps to dates and dates to Unix · UTC, IST, Local & ISO' },
             { id: 'uuid', category: 'utilities', name: 'UUID v4 Generator', icon: <Icons.Shield size={14} />, desc: 'Generate cryptographically random RFC 4122 UUIDs' },
             { id: 'passgen', category: 'utilities', name: 'Key Generator', icon: <Icons.Lock size={14} />, desc: 'Generate high-entropy secrets & passwords via Web Crypto' },
             { id: 'string_utils', category: 'utilities', name: 'String Utils', icon: <Icons.Type size={14} />, desc: 'Convert text between UPPERCASE, lowercase, and Title Case' },
@@ -521,7 +678,7 @@
             if (/^DX_AES1:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/.test(s)) {
                 return { algo: 'aes_gcm', category: 'ciphers', mode: 'decode', label: 'AES-GCM Ciphertext' };
             }
-            if (/^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(s)) {
+            if (/^eyJ[\w-]+\.eyJ[\w-]+\.[\w-]*$/.test(withoutBearer(s))) {
                 return { algo: 'jwt', category: 'parsers', mode: 'decode', label: 'JWT Token' };
             }
             if ((s.startsWith('{') && s.endsWith('}')) || (s.startsWith('[') && s.endsWith(']'))) {
@@ -536,7 +693,10 @@
             if (/^https?:\/\/[^\s]+$/i.test(s) && (s.includes('?') || s.includes('&') || s.includes(':'))) {
                 return { algo: 'urlparse', category: 'parsers', mode: 'decode', label: 'URL Format' };
             }
-            if (/^\d{10}(\d{3})?$/.test(s)) {
+            if (/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}.*)?$/.test(s)) {
+                return { algo: 'epoch', category: 'utilities', mode: 'decode', label: 'Date to Unix' };
+            }
+            if (/^-?\d{10}(\d{3}|\.\d{1,3})?$/.test(s)) {
                 return { algo: 'epoch', category: 'utilities', mode: 'decode', label: 'Unix Epoch' };
             }
             if (/^(?:\\u[0-9a-fA-F]{4}){2,}/.test(s)) {
@@ -773,11 +933,12 @@
         }
 
         const CustomSelect = ({ value, onChange, options, icon, isDark, disabled = false }) => (
-            <div className={`relative flex-1 sm:flex-initial sm:w-44 lg:w-52 h-8 min-w-[140px] ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
+            <div className={`relative flex-1 sm:flex-initial sm:w-44 lg:w-52 h-8 min-w-[128px] ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
                 <div className={`absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${isDark ? 'text-blue-500' : 'text-blue-600'}`}>
                     {icon}
                 </div>
                 <select 
+                    aria-label={options === toolCategories ? "Tool category" : "Editor tool"}
                     value={value} onChange={onChange} disabled={disabled}
                     className={`w-full h-full appearance-none pl-8 pr-7 rounded-md text-xs font-medium outline-none transition-all cursor-pointer border ${
                         isDark 
@@ -827,7 +988,7 @@
                                 type="text"
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
-                                placeholder="Search 35+ tools (e.g., JWT, AES, HMAC, CIDR)..."
+                                placeholder="Search 40 tools (e.g., JWT, Unix, AES, JSON)..."
                                 className="w-full bg-transparent text-sm outline-none font-medium"
                             />
                             <button onClick={onClose} className="px-1.5 py-0.5 text-[10px] font-mono rounded border border-slate-500/30 text-slate-500">ESC</button>
@@ -951,117 +1112,398 @@
             );
         };
 
-        const JwtDebuggerTab = memo(({ isDark, setToast }) => {
-            const [token, setToken] = useState('');
-            const [secret, setSecret] = useState('');
-            const [parsed, setParsed] = useState({ header: null, payload: null, sigValid: null, error: null });
+        // The editor and both inspectors share millisecond precision and date formatting.
+        const localZoneName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Device time';
+        const timeZones = { local: 'Local', ist: 'IST', utc: 'UTC' };
 
-            useEffect(() => {
-                const verifyToken = async () => {
-                    if (!token.trim()) { setParsed({ header: null, payload: null, sigValid: null, error: null }); return; }
-                    const parts = token.trim().split('.');
-                    if (parts.length !== 3 && parts.length !== 2) {
-                        setParsed({ header: null, payload: null, sigValid: null, error: "Invalid JWT Format" });
-                        return;
-                    }
-                    
-                    try {
-                        const dec = (s) => {
-                            let b = s.replace(/-/g, '+').replace(/_/g, '/');
-                            while (b.length % 4) b += '=';
-                            const binStr = atob(b);
-                            const bytes = new Uint8Array(binStr.length);
-                            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-                            return new TextDecoder('utf-8').decode(bytes);
-                        };
-                        
-                        const headerStr = dec(parts[0]);
-                        const payloadStr = dec(parts[1]);
-                        
-                        const header = JSON.parse(headerStr);
-                        const payload = JSON.parse(payloadStr);
-                        
-                        let sigValid = null;
-                        if (secret && parts.length === 3 && header.alg === 'HS256') {
-                            const encoder = new TextEncoder();
-                            const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-                            const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(parts[0] + '.' + parts[1]));
-                            const expectedSig = btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-                            sigValid = expectedSig === parts[2];
-                        }
-                        
-                        setParsed({ header, payload, sigValid, error: null });
-                    } catch (e) {
-                        setParsed({ header: null, payload: null, sigValid: null, error: "Malformed Token (Failed to decode JSON)" });
-                    }
-                };
-                verifyToken();
-            }, [token, secret]);
+        function checkedTime(ms) {
+            if (!Number.isSafeInteger(ms) || !Number.isFinite(new Date(ms).getTime())) {
+                throw new Error('Date is outside the supported range.');
+            }
+            return ms;
+        }
+
+        function unixTime(value, unit = 'auto') {
+            const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(value.trim());
+            if (!match) throw new Error('Enter a numeric Unix timestamp.');
+            const [, sign, whole, fraction = ''] = match;
+            const seconds = unit === 's' || (unit === 'auto' && (fraction || Number(whole) < 1e10));
+            if (fraction && !seconds) throw new Error('Enter milliseconds as a whole number.');
+            if (fraction.length > 3) throw new Error('Use up to 3 decimal places for seconds.');
+            const magnitude = seconds ? Number(whole) * 1000 + Number(fraction.padEnd(3, '0')) : Number(whole);
+            return checkedTime(sign === '-' ? -magnitude : magnitude);
+        }
+
+        function dateText(ms, zone = 'local') {
+            const wall = new Date(ms);
+            if (zone === 'local') {
+                const d = new Date(ms);
+                wall.setUTCFullYear(d.getFullYear(), d.getMonth(), d.getDate());
+                wall.setUTCHours(d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds());
+            } else if (zone === 'ist') {
+                wall.setUTCMinutes(wall.getUTCMinutes() + 330);
+            }
+            if (!Number.isFinite(wall.getTime())) return 'Outside date range';
+            return wall.toISOString().replace('T', ' ').replace(/(?:\.000)?Z$/, '');
+        }
+
+        // Require a real calendar date. A pasted Z or numeric offset takes priority.
+        function calendarTime(value, zone = 'local') {
+            const input = value.trim().replace(/^(\d{2})\/(\d{2})\/(\d{4})/, '$3-$2-$1');
+            const m = /^(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?(?:\s*(Z|UTC|IST|[+-]\d{2}:?\d{2}))?$/i.exec(input);
+            if (!m) throw new Error('Use YYYY-MM-DD HH:mm:ss or paste an ISO 8601 date.');
+            const [, year, month, day, hh = '00', mm = '00', ss = '00', fraction = '', suffix] = m;
+            const iso = `${year}-${month}-${day}T${hh}:${mm}:${ss}.${fraction.padEnd(3, '0')}`;
+            const wall = new Date(iso + 'Z');
+            if (!Number.isFinite(wall.getTime()) || wall.toISOString() !== iso + 'Z') {
+                throw new Error('Check the calendar date and time.');
+            }
+            const tz = (suffix || zone).toLowerCase();
+            if (tz === 'local') {
+                const local = new Date(iso);
+                if (dateText(checkedTime(local.getTime())) !== iso.replace('T', ' ').replace(/\.000$/, '')) {
+                    throw new Error('This time does not exist in your local time zone.');
+                }
+                return local.getTime();
+            }
+            let minutes = tz === 'ist' ? 330 : 0;
+            if (/^[+-]/.test(tz)) {
+                const hours = Number(tz.slice(1, 3)), mins = Number(tz.slice(-2));
+                if (hours > 23 || mins > 59) throw new Error('Invalid UTC offset.');
+                minutes = (hours * 60 + mins) * (tz[0] === '-' ? -1 : 1);
+            }
+            return checkedTime(wall.getTime() - minutes * 60000);
+        }
+
+        function epochReport(input) {
+            const ms = /^[+-]?\d+(?:\.\d+)?$/.test(input.trim()) ? unixTime(input) : calendarTime(input);
+            return [
+                'Epoch (sec): ' + ms / 1000, 'Epoch (ms):  ' + ms,
+                'UTC:   ' + dateText(ms, 'utc') + ' UTC',
+                'IST:   ' + dateText(ms, 'ist') + ' IST',
+                'Local: ' + dateText(ms) + ' (' + localZoneName + ')',
+                'ISO:   ' + new Date(ms).toISOString()
+            ].join('\n');
+        }
+
+        const jwtTimes = { iat: 'Issued at', nbf: 'Not before', exp: 'Expires' };
+        const withoutBearer = value => value.trim().replace(/^(?:Authorization:\s*)?Bearer\s+/i, '');
+        function jwtBytes(segment) {
+            if (!/^[\w-]+$/.test(segment) || segment.length % 4 === 1) throw new Error('Invalid Base64URL.');
+            const binary = atob(segment.replace(/-/g, '+').replace(/_/g, '/'));
+            return Uint8Array.from(binary, c => c.charCodeAt(0));
+        }
+
+        function jwtObject(segment, name) {
+            try {
+                const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(jwtBytes(segment)));
+                if (data && typeof data === 'object' && !Array.isArray(data)) {
+                    // Keep a deeply nested document from breaking the formatted view.
+                    JSON.stringify(data);
+                    return data;
+                }
+            } catch {}
+            throw new Error(`Invalid ${name}. Expected a Base64URL-encoded JSON object.`);
+        }
+
+        function inspectJWT(input) {
+            const parts = withoutBearer(input).split('.');
+            if (parts.length === 5) throw new Error('Encrypted JWT (JWE). Its payload cannot be read here.');
+            if (parts.length < 2 || parts.length > 3) throw new Error('Expected a JWT with header.payload.signature.');
+            const header = jwtObject(parts[0], 'header');
+            if (typeof header.alg !== 'string' || !header.alg) throw new Error('Missing or invalid header algorithm.');
+            const payload = jwtObject(parts[1], 'payload');
+            const signature = parts[2] || '';
+            const times = Object.keys(jwtTimes).filter(key => Object.hasOwn(payload, key)).map(key => {
+                const seconds = payload[key];
+                const ms = Number.isFinite(seconds) ? Math.round(seconds * 1000) : NaN;
+                return { key, ms: Number.isFinite(new Date(ms).getTime()) ? ms : null };
+            });
+            let warning = '';
+            if (parts.length === 2) warning = 'Incomplete token · no signature segment';
+            else if (header.alg === 'none') warning = signature ? 'Unexpected signature for alg none' : 'Unsigned token';
+            else if (!signature) warning = 'Missing signature';
+            else if (!/^[\w-]+$/.test(signature) || signature.length % 4 === 1) warning = 'Malformed signature';
+            else if (header.crit !== undefined || header.b64 === false) warning = 'Unsupported header parameters';
+            else if (header.alg !== 'HS256') warning = 'Verification only supports HS256';
+            return { header, payload, signature, times, warning, signingInput: parts[0] + '.' + parts[1] };
+        }
+
+        async function checkSignature(token, secret) {
+            if (token.warning) return token.warning;
+            if (!secret) return 'Not verified';
+            try {
+                const bytes = jwtBytes(token.signature);
+                if (bytes.length !== 32 || btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== token.signature) return 'Invalid signature';
+                const enc = new TextEncoder();
+                const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+                const verified = await crypto.subtle.verify('HMAC', key, bytes, enc.encode(token.signingInput));
+                return verified ? 'Signature verified' : 'Invalid signature';
+            } catch {
+                return 'Verification unavailable';
+            }
+        }
+
+        function claimStatus(times, now) {
+            const get = key => times.find(t => t.key === key)?.ms;
+            if (times.some(t => t.ms === null)) return 'Invalid time claim';
+            if (get('exp') <= now) return 'Expired';
+            if (get('nbf') > now) return 'Not yet active';
+            if (get('iat') > now) return 'Issued in the future';
+            return get('exp') === undefined ? 'No expiry claim' : 'Not expired';
+        }
+
+        async function jwtReport(input, secret) {
+            const token = inspectJWT(input);
+            const status = await checkSignature(token, secret);
+            return JSON.stringify({
+                Header: token.header, Payload: token.payload, Signature: token.signature,
+                Signature_Verification: status, Time_Status: claimStatus(token.times, Date.now()),
+                Notes: token.times.map(({ key, ms }) => jwtTimes[key] + ': ' + (ms === null
+                    ? 'Expected Unix seconds' : new Date(ms).toISOString() + ' / ' + dateText(ms, 'ist') + ' IST'))
+            }, null, 4);
+        }
+
+        function timeDistance(ms, now) {
+            const delta = Math.ceil(Math.abs(ms - now) / 1000);
+            if (!delta) return 'now';
+            const [unit, amount] = delta >= 86400 ? ['d', 86400] : delta >= 3600 ? ['h', 3600] : delta >= 60 ? ['m', 60] : ['s', 1];
+            const count = Math.floor(delta / amount);
+            const extra = amount === 1 ? '' : ' ' + Math.floor((delta % amount) / (unit === 'd' ? 3600 : amount / 60)) + ({ d: 'h', h: 'm', m: 's' })[unit];
+            return (ms > now ? 'in ' : '') + count + unit + extra + (ms < now ? ' ago' : '');
+        }
+
+        function CopyButton({ value, label, setToast }) {
+            return <button type="button" className="dx-icon" title={'Copy ' + label} aria-label={'Copy ' + label}
+                disabled={!value} onClick={() => copyToClipboard(value, setToast)}><Icons.Copy size={15}/></button>;
+        }
+
+        function Choice({ label, options, value, onChange }) {
+            return <div className="dx-choice" role="group" aria-label={label}>
+                {Object.entries(options).map(([id, name]) => (
+                    <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>{name}</button>
+                ))}
+            </div>;
+        }
+
+        function OutputRow({ label, value, setToast }) {
+            return <div className="dx-row">
+                <span>{label}</span><code>{value || '—'}</code>
+                <CopyButton value={value} label={label} setToast={setToast}/>
+            </div>;
+        }
+
+        const TimeConverterTab = memo(({ setToast }) => {
+            const [unit, setUnit] = useState('auto');
+            const [zone, setZone] = useState('local');
+            const [draft, setDraft] = useState(() => ({ source: 'instant', value: String(Math.floor(Date.now() / 1000) * 1000) }));
+            const fromUnix = draft.source === 'unix';
+            const fromDate = draft.source === 'date';
+            let ms = null, error = '';
+            if (draft.value.trim()) {
+                try {
+                    if (fromUnix) ms = unixTime(draft.value, unit);
+                    else if (fromDate) ms = calendarTime(draft.value, zone);
+                    else ms = Number(draft.value);
+                } catch (e) { error = e.message; }
+            }
+            const valid = ms !== null;
+            const seconds = valid ? String(ms / 1000) : '';
+            const millis = valid ? String(ms) : '';
+            const unixValue = fromUnix ? draft.value : (unit === 'ms' ? millis : seconds);
+            const dateValue = fromDate ? draft.value : (valid ? dateText(ms, zone) : '');
+            const isMillis = unit === 'ms' || (unit === 'auto' && fromUnix && !unixValue.includes('.') && Math.abs(Number(unixValue)) >= 1e10);
+            const explicitZone = fromDate && valid && /(?:Z|UTC|IST|[+-]\d\d:?\d\d)$/i.test(dateValue);
+            const write = (source, value) => setDraft({ source, value });
+            // Retain the instant even when a local hour occurs twice at a DST transition.
+            const setInstant = instant => write('instant', String(instant));
+            const changeZone = next => {
+                if (next === zone) return;
+                if (valid && fromDate) setInstant(ms);
+                setZone(next);
+            };
+            const pickDate = date => {
+                if (!date) return;
+                const time = valid ? dateText(ms, zone).split(' ')[1] : '00:00:00';
+                write('date', date + ' ' + time);
+            };
 
             return (
-                <div className="flex flex-col lg:flex-row gap-4 h-full w-full animate-fade-in pb-6 overflow-y-auto custom-scrollbar">
-                    <div className="flex-1 flex flex-col min-h-[300px] lg:min-h-0">
-                        <div className="app-panel flex flex-col h-full overflow-hidden">
-                            <div className={`px-4 py-2 border-b flex items-center justify-between gap-2 font-semibold text-xs ${isDark ? 'border-slate-800 bg-slate-800/40 text-slate-300' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-                                <span className="flex items-center gap-2"><Icons.Lock size={14} className="text-slate-400"/> Encoded Token</span>
-                                <button onClick={() => copyToClipboard(token, setToast)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 opacity-60 hover:opacity-100 transition-colors" title="Copy Token"><Icons.Copy size={14}/></button>
+                <div className="dx-tools dx-time">
+                    <section className="app-panel">
+                        <div className="dx-heading">
+                            <label htmlFor="unix-value"><Icons.Clock size={15}/> Unix timestamp</label>
+                            <div className="dx-actions">
+                                <button type="button" className="dx-action" onClick={() => setInstant(unit === 'ms' ? Date.now() : Math.floor(Date.now() / 1000) * 1000)}>Now</button>
+                                <button type="button" className="dx-icon" aria-label="Clear time" title="Clear time" onClick={() => write('unix', '')}><Icons.Trash2 size={14}/></button>
                             </div>
-                            <textarea 
-                                value={token}
-                                onChange={e => setToken(e.target.value)}
-                                className={`w-full flex-1 p-4 font-mono text-[13px] leading-relaxed resize-none outline-none custom-scrollbar break-all ${isDark ? 'bg-transparent text-slate-300 placeholder-slate-600' : 'bg-transparent text-slate-700 placeholder-slate-400'}`}
-                                placeholder="Paste JWT here..."
-                                spellCheck="false"
-                            />
                         </div>
+                        <div className="dx-entry">
+                            <Choice label="Timestamp unit" options={{ auto: 'Auto', s: 'Seconds', ms: 'Milliseconds' }} value={unit} onChange={setUnit}/>
+                            <div className="dx-field">
+                                <input id="unix-value" autoComplete="off" spellCheck="false" placeholder="e.g. 1704067200" value={unixValue}
+                                    aria-invalid={fromUnix && !!error} aria-describedby="unix-help" onChange={e => write('unix', e.target.value)}/>
+                                <CopyButton value={valid ? unixValue : ''} label="timestamp" setToast={setToast}/>
+                            </div>
+                            <p id="unix-help" className={fromUnix && error ? 'dx-error' : ''}>
+                                {fromUnix && error ? error : unit === 'auto' && valid
+                                    ? 'Detected ' + (isMillis ? 'milliseconds' : 'seconds') + '. Select a unit to override.'
+                                    : 'Enter seconds or milliseconds since 1 Jan 1970 UTC.'}
+                            </p>
+                        </div>
+                        <OutputRow label="Seconds" value={seconds} setToast={setToast}/>
+                        <OutputRow label="Milliseconds" value={millis} setToast={setToast}/>
+                        <OutputRow label="ISO 8601" value={valid ? new Date(ms).toISOString() : ''} setToast={setToast}/>
+                    </section>
+                    <section className="app-panel">
+                        <div className="dx-heading">
+                            <label htmlFor="date-value"><Icons.Calendar size={15}/> Date &amp; time</label>
+                            <label className="dx-action dx-picker">
+                                <Icons.Calendar size={13}/> Pick date
+                                <input type="date" aria-label="Pick date" value={valid ? dateText(ms, zone).split(' ')[0] : ''}
+                                    onClick={e => { try { e.currentTarget.showPicker?.(); } catch {} }}
+                                    onChange={e => pickDate(e.target.value)}/>
+                            </label>
+                        </div>
+                        <div className="dx-entry">
+                            <Choice label="Date time zone" options={timeZones} value={zone} onChange={changeZone}/>
+                            <div className="dx-field">
+                                <input id="date-value" autoComplete="off" spellCheck="false" placeholder="YYYY-MM-DD HH:mm:ss" value={dateValue}
+                                    aria-invalid={!fromUnix && !!error} aria-describedby="date-help" onChange={e => write('date', e.target.value)}/>
+                                <CopyButton value={valid ? dateValue : ''} label="date and time" setToast={setToast}/>
+                            </div>
+                            <p id="date-help" className={!fromUnix && error ? 'dx-error' : ''}>
+                                {!fromUnix && error ? error : explicitZone ? 'Using the time zone in the pasted date.'
+                                    : (zone === 'local' ? localZoneName : zone === 'ist' ? 'IST (UTC+05:30)' : 'UTC') + ' · YYYY-MM-DD HH:mm:ss or ISO 8601'}
+                            </p>
+                        </div>
+                        {Object.entries(timeZones).map(([id, label]) => <OutputRow key={id} label={label} value={valid ? dateText(ms, id) : ''} setToast={setToast}/>)}
+                    </section>
+                </div>
+            );
+        });
+
+        function ClaimTimes({ times, active }) {
+            const [zone, setZone] = useState('local');
+            const [now, setNow] = useState(Date.now);
+            useEffect(() => {
+                if (!active || !times?.length) return;
+                setNow(Date.now());
+                const timer = setInterval(() => setNow(Date.now()), 1000);
+                return () => clearInterval(timer);
+            }, [active, times]);
+
+            const status = times && claimStatus(times, now);
+            return (
+                <section className="app-panel">
+                    <div className="dx-heading">
+                        <h2><Icons.Clock size={15}/> Time claims</h2>
+                        <Choice label="Claim time zone" options={timeZones} value={zone} onChange={setZone}/>
                     </div>
-
-                    <div className="flex-1 flex flex-col min-h-[500px] lg:min-h-0 gap-4">
-                        <div className="app-panel flex flex-col shrink-0">
-                            <div className={`px-4 py-2 border-b font-semibold text-xs text-red-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
-                                <div>HEADER <span className="opacity-60 text-[10px] font-mono ml-2 hidden sm:inline">ALGORITHM & TOKEN TYPE</span></div>
+                    {!times ? <p className="dx-hint">Issued at (iat), not before (nbf) and expiry (exp) appear here.</p> : (
+                        <div className="dx-claims">
+                            <div className="dx-claim-summary">
+                                <span className={'dx-badge ' + (status === 'Expired' || status === 'Invalid time claim' ? 'dx-bad' : '')}>{status}</span>
+                                <span>{zone === 'local' ? localZoneName : zone === 'ist' ? 'IST (UTC+05:30)' : 'UTC'}</span>
                             </div>
-                            <pre className={`m-0 p-4 font-mono text-[13px] overflow-auto custom-scrollbar max-h-48 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
-                                 dangerouslySetInnerHTML={{ __html: parsed.error ? `<span class="text-red-500">${parsed.error}</span>` : (parsed.header ? syntaxHighlight(JSON.stringify(parsed.header, null, 2)) : '<span class="opacity-50">Provide a valid token...</span>') }}>
-                            </pre>
-                        </div>
-
-                        <div className="app-panel flex flex-col flex-1 min-h-[150px]">
-                            <div className={`px-4 py-2 border-b font-semibold text-xs text-purple-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
-                                <div>PAYLOAD <span className="opacity-60 text-[10px] font-mono ml-2 hidden sm:inline">DATA</span></div>
-                            </div>
-                            <pre className={`m-0 p-4 font-mono text-[13px] overflow-auto flex-1 custom-scrollbar ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
-                                 dangerouslySetInnerHTML={{ __html: parsed.error ? '' : (parsed.payload ? syntaxHighlight(JSON.stringify(parsed.payload, null, 2)) : '') }}>
-                            </pre>
-                        </div>
-
-                        <div className="app-panel flex flex-col shrink-0">
-                            <div className={`px-4 py-2 border-b font-semibold text-xs text-cyan-500 flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-800/40' : 'border-slate-200 bg-slate-50'}`}>
-                                <span>VERIFY SIGNATURE</span>
-                                {parsed.sigValid === true && <span className="px-1.5 py-0.5 rounded text-[10px] bg-green-500/10 text-green-500 border border-green-500/20">Signature Verified</span>}
-                                {parsed.sigValid === false && <span className="px-1.5 py-0.5 rounded text-[10px] bg-red-500/10 text-red-500 border border-red-500/20">Invalid Signature</span>}
-                            </div>
-                            <div className={`p-4 font-mono text-[13px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                                {parsed.header && parsed.header.alg !== 'HS256' && (
-                                    <div className="mb-3 text-xs text-amber-500 bg-amber-500/10 p-2 rounded border border-amber-500/20">
-                                        Note: Client-side verification is currently limited to HS256 algorithm. Found: {parsed.header.alg}
-                                    </div>
-                                )}
-                                <div className="flex items-center gap-2 mb-2">
-                                    <span className="opacity-70">HMACSHA256(</span>
-                                    <span className="opacity-40 hidden sm:inline">base64UrlEncode(header) + "." + base64UrlEncode(payload),</span>
+                            {times.map(({ key, ms }) => (
+                                <div key={key} className="dx-claim">
+                                    <span>{jwtTimes[key]} <code>{key}</code></span>
+                                    <time dateTime={ms === null ? undefined : new Date(ms).toISOString()}>
+                                        {ms === null ? 'Invalid Unix seconds' : dateText(ms, zone)}
+                                    </time>
+                                    <span>{ms !== null && timeDistance(ms, now)}</span>
                                 </div>
-                                <input 
-                                    type="text"
-                                    value={secret}
-                                    onChange={e => setSecret(e.target.value)}
-                                    placeholder="your-256-bit-secret"
-                                    disabled={parsed.header && parsed.header.alg !== 'HS256'}
-                                    className={`w-full p-2.5 text-cyan-500 font-bold outline-none rounded border focus:border-cyan-500/50 transition-colors ${isDark ? 'bg-slate-900 border-slate-700 disabled:opacity-50' : 'bg-slate-50 border-slate-300 disabled:opacity-50'}`}
-                                />
-                                <div className="mt-2 opacity-70">)</div>
-                            </div>
+                            ))}
                         </div>
+                    )}
+                </section>
+            );
+        }
+
+        function JwtSection({ label, data, hint, setToast }) {
+            const json = useMemo(() => data ? JSON.stringify(data, null, 2) : '', [data]);
+            const highlighted = useMemo(() => syntaxHighlight(json), [json]);
+            return (
+                <section className={'app-panel dx-json dx-' + label.toLowerCase()}>
+                    <div className="dx-heading">
+                        <h2><span className="dx-dot"/>{label}</h2>
+                        <CopyButton value={json} label={label} setToast={setToast}/>
+                    </div>
+                    {json ? <pre dangerouslySetInnerHTML={{ __html: highlighted }}/> : <p className="dx-hint">{hint}</p>}
+                </section>
+            );
+        }
+
+        const JwtInspectorTab = memo(({ active, setToast }) => {
+            const [token, setToken] = useState('');
+            const [secret, setSecret] = useState('');
+            const [verification, setVerification] = useState(null);
+            const { parsed, error } = useMemo(() => {
+                if (!token.trim()) return {};
+                try { return { parsed: inspectJWT(token) }; }
+                catch (e) { return { error: e.message }; }
+            }, [token]);
+            const canVerify = parsed && !parsed.warning;
+            useEffect(() => {
+                if (!canVerify || !secret) return;
+                let cancelled = false;
+                const timer = setTimeout(async () => {
+                    const status = await checkSignature(parsed, secret);
+                    if (!cancelled) setVerification(status);
+                }, 150);
+                return () => { cancelled = true; clearTimeout(timer); };
+            }, [parsed, canVerify, secret]);
+
+            const changeToken = value => {
+                setVerification(null);
+                setSecret('');
+                setToken(value);
+            };
+            const result = canVerify && secret ? verification || 'Checking…' : 'Not verified';
+            const tone = result === 'Signature verified' ? 'dx-good' : result === 'Invalid signature' ? 'dx-bad' : '';
+            return (
+                <div className="dx-tools dx-jwt">
+                    <div className="dx-stack">
+                        <section className="app-panel dx-token">
+                            <div className="dx-heading">
+                                <label htmlFor="jwt-input"><Icons.Lock size={14}/> Encoded token</label>
+                                <div className="dx-actions">
+                                    <button className="dx-action" type="button" onClick={() => changeToken(SAMPLE_PAYLOADS.jwt)}><Icons.Zap size={12}/> Sample</button>
+                                    <CopyButton value={token} label="token" setToast={setToast}/>
+                                </div>
+                            </div>
+                            <textarea id="jwt-input" placeholder="Paste JWT or Bearer token here…" spellCheck="false" autoComplete="off"
+                                autoCapitalize="off" autoCorrect="off" value={token} aria-invalid={!!error}
+                                onChange={e => changeToken(e.target.value)}/>
+                            <div className="dx-token-info">
+                                {error ? <span role="alert" className="dx-error">{error}</span> : parsed ?
+                                    <><code>{parsed.header.alg}</code><span>{parsed.warning || 'Header · Payload · Signature'}</span></> :
+                                    <span>Reset or reload to clear the token and key.</span>}
+                            </div>
+                        </section>
+                        <ClaimTimes times={parsed?.times} active={active}/>
+                    </div>
+                    <div className="dx-stack">
+                        <JwtSection label="Header" data={parsed?.header} hint="Algorithm and token type" setToast={setToast}/>
+                        <JwtSection label="Payload" data={parsed?.payload} hint="Decoded claims" setToast={setToast}/>
+                        <section className="app-panel dx-signature">
+                            <div className="dx-heading">
+                                <h2><span className="dx-dot"/> Signature</h2>
+                                <div className="dx-actions">
+                                    <span role="status" className={'dx-badge ' + tone}>{result}</span>
+                                    <CopyButton value={parsed?.signature} label="signature" setToast={setToast}/>
+                                </div>
+                            </div>
+                            <div className="dx-verify">
+                                {parsed?.signature && <code>{parsed.signature}</code>}
+                                {parsed?.warning ? <div className="dx-notice">{parsed.warning}</div> :
+                                    <input type="password" aria-label="HS256 verification key" autoComplete="new-password" spellCheck="false"
+                                        disabled={!canVerify} placeholder="Optional HS256 verification key" value={secret}
+                                        onChange={e => { setVerification(null); setSecret(e.target.value); }}/>}
+                                <p>Decoding alone does not verify a signature. Use a test key only.</p>
+                            </div>
+                        </section>
                     </div>
                 </div>
             );
@@ -1534,6 +1976,7 @@
 
         const StandardDecoderTab = memo(({ isDark, setToast, AlgorithmsLib, ws, updateWorkspace }) => {
             const { input, output, mode, category, algo, caesarShift, vigenereKey, strUtilMode, expectedHash = '', secretKey = '' } = ws;
+            const jwtKey = ws.jwtKey || '';
             const [errorMsg, setErrorMsg] = useState(null);
             const [showQR, setShowQR] = useState(false);
             const [wordWrap, setWordWrap] = useState(true);
@@ -1595,7 +2038,7 @@
                                 ? await AlgorithmsLib.aesEncrypt(input, secretKey || 'decoderx_passphrase')
                                 : await AlgorithmsLib.aesDecrypt(input, secretKey || 'decoderx_passphrase');
                         } else if (algo === 'jwt') {
-                            res = await AlgorithmsLib.parseJWT(input, secretKey);
+                            res = await AlgorithmsLib.parseJWT(input, jwtKey);
                         } else {
                             switch (algo) {
                                 case 'magic': {
@@ -1654,7 +2097,7 @@
                 };
                 const timeoutId = setTimeout(process, 65);
                 return () => { isMounted = false; clearTimeout(timeoutId); };
-            }, [input, mode, algo, category, caesarShift, vigenereKey, strUtilMode, secretKey]);
+            }, [input, mode, algo, category, caesarShift, vigenereKey, strUtilMode, secretKey, jwtKey]);
 
             const applyJsonFormat = (type) => {
                 let formattedAny = false;
@@ -1810,7 +2253,7 @@
                         >
                             {expandedPane === paneKey ? <Icons.Minimize2 size={13} /> : <Icons.Maximize2 size={13} />}
                         </button>
-                        <button onClick={() => copyToClipboard(copyVal, setToast)} disabled={!copyVal} className="p-1.5 rounded transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 disabled:opacity-30"><Icons.Copy size={15}/></button>
+                        <button onClick={() => copyToClipboard(copyVal, setToast)} title={isOutput ? "Copy output" : "Copy input"} disabled={!copyVal} className="p-1.5 rounded transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 disabled:opacity-30"><Icons.Copy size={15}/></button>
                     </div>
                 </div>
             );
@@ -1850,7 +2293,8 @@
                                     isDark={isDark}
                                     wordWrap={wordWrap}
                                     onFileDrop={handleDroppedFile}
-                                    placeholder={algo === 'regex_tester' ? "/pattern/gi\n---\ntest string" : "Paste or drop data here..."}
+                                    placeholder={algo === 'epoch' ? "Enter a Unix timestamp or YYYY-MM-DD HH:mm:ss (local, IST, UTC or ISO 8601)" :
+                                        algo === 'jwt' ? "Paste JWT or Bearer token here…" : algo === 'regex_tester' ? "/pattern/gi\n---\ntest string" : "Paste or drop data here..."}
                                 />
                                 <div className={`px-3 py-1.5 text-[10px] font-mono border-t flex flex-wrap justify-between items-center gap-2 shrink-0 ${isDark ? 'border-slate-800 text-slate-500' : 'border-slate-200 text-slate-400'}`}>
                                     <span>Ln: {inStats.lines}  Ch: {inStats.chars}</span>
@@ -2150,41 +2594,7 @@
                 try { return min ? JSON.stringify(JSON.parse(str)) : JSON.stringify(JSON.parse(str), null, 4); } 
                 catch (e) { throw new Error("Invalid JSON Format: " + e.message); } 
             },
-            parseJWT: async (t, secret = '') => { 
-                try { 
-                    const p = t.trim().split('.');
-                    if (p.length < 2) throw new Error("Token must have at least Header and Payload segments"); 
-                    const dec = s => { 
-                        let b = s.replace(/-/g, '+').replace(/_/g, '/');
-                        while (b.length % 4) b += '='; 
-                        const binStr = atob(b);
-                        const bytes = new Uint8Array(binStr.length);
-                        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-                        return utf8Decoder.decode(bytes);
-                    }; 
-                    const header = JSON.parse(dec(p[0]));
-                    const payload = JSON.parse(dec(p[1]));
-                    let sigStatus = p.length >= 3 && p[2] ? `${p[2]} (Enter secret to verify)` : "None (Unsigned Token)";
-                    
-                    if (secret && p.length >= 3 && p[2] && header.alg === 'HS256') {
-                        const signingInput = `${p[0]}.${p[1]}`;
-                        const key = await crypto.subtle.importKey('raw', utf8Encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-                        const sigBuf = await crypto.subtle.sign('HMAC', key, utf8Encoder.encode(signingInput));
-                        const computedB64Url = btoa(String.fromCharCode(...new Uint8Array(sigBuf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-                        sigStatus = computedB64Url === p[2]
-                            ? `✓ VALID HS256 SIGNATURE`
-                            : `✗ INVALID SIGNATURE`;
-                    }
-
-                    let notes = [];
-                    const now = Math.floor(Date.now() / 1000);
-                    if (payload.iat) notes.push(`Issued At: ${new Date(payload.iat * 1000).toISOString()}`);
-                    if (payload.exp) notes.push(`Expires: ${new Date(payload.exp * 1000).toISOString()} (${payload.exp < now ? 'EXPIRED' : 'Valid'})`);
-                    if (payload.nbf) notes.push(`Not Before: ${new Date(payload.nbf * 1000).toISOString()} (${payload.nbf > now ? 'NOT YET ACTIVE' : 'Active'})`);
-
-                    return JSON.stringify({ Header: header, Payload: payload, Signature_Verification: sigStatus, Notes: notes.length ? notes : "None" }, null, 4); 
-                } catch (e) { throw new Error("Invalid JWT: " + e.message); } 
-            },
+            parseJWT: jwtReport,
             b64Encode: (str) => {
                 const bytes = utf8Encoder.encode(str);
                 let binStr = "";
@@ -2266,15 +2676,7 @@
                 } 
                 return out || 'No data.'; 
             },
-            epochConvert: (s) => { 
-                s = s.trim(); 
-                if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error("Invalid Timestamp format"); 
-                let num = parseFloat(s);
-                let ms = Math.abs(num) < 10000000000 ? num * 1000 : num;
-                let d = new Date(ms);
-                if (isNaN(d.getTime())) throw new Error("Date out of range");
-                return `UTC:   ${d.toUTCString()}\nLocal: ${d.toString()}\nISO:   ${d.toISOString()}\nEpoch (sec): ${Math.floor(ms / 1000)}\nEpoch (ms):  ${Math.floor(ms)}`; 
-            },
+            epochConvert: epochReport,
             urlEncodeAll: (s) => {
                 return Array.from(utf8Encoder.encode(s)).map(b => '%' + b.toString(16).padStart(2, '0').toUpperCase()).join('');
             },
@@ -2526,6 +2928,14 @@
 
         const DEFAULT_WORKSPACE = { id: 1, name: 'Main Payload', input: '', output: '', mode: 'decode', category: 'encoders', algo: 'base64', caesarShift: 13, vigenereKey: 'KEY', strUtilMode: 'upper', expectedHash: '', secretKey: '' };
 
+        function workspaceForStorage({ jwtKey, ...ws }) {
+            // Neither the verification key nor an inspected JWT belongs in saved workspaces.
+            if (ws.algo === 'jwt' || /^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(withoutBearer(ws.input || ''))) {
+                return { ...ws, input: '', output: '', secretKey: '' };
+            }
+            return ws;
+        }
+
         function App() {
             const [theme, setTheme] = useState(() => {
                 try { return localStorage.getItem('dx_theme_v3') || 'dark'; } catch (e) { return 'dark'; }
@@ -2534,7 +2944,8 @@
             const [toast, setToast] = useState(null);
             const [isContactOpen, setIsContactOpen] = useState(false);
             const [isCmdOpen, setIsCmdOpen] = useState(false);
-            const [globalClearKey, setGlobalClearKey] = useState(0);
+            const [tokenReset, setTokenReset] = useState(0);
+            const [timeOpened, setTimeOpened] = useState(false);
 
             const [liveUsersCount, setLiveUsersCount] = useState(1);
             const [liveNodesList, setLiveNodesList] = useState([]);
@@ -2564,7 +2975,7 @@
             const [workspaces, setWorkspaces] = useState(() => {
                 try {
                     const saved = JSON.parse(localStorage.getItem('dx_workspaces_v3'));
-                    if (Array.isArray(saved) && saved.length > 0) return saved;
+                    if (Array.isArray(saved) && saved.length > 0) return saved.map(ws => ws.algo === 'jwt' ? { ...ws, secretKey: '' } : ws);
                 } catch (e) {}
                 return [DEFAULT_WORKSPACE];
             });
@@ -2578,7 +2989,7 @@
             const fileInputRef = useRef(null);
 
             useEffect(() => {
-                try { localStorage.setItem('dx_workspaces_v3', JSON.stringify(workspaces)); } catch (e) {}
+                try { localStorage.setItem('dx_workspaces_v3', JSON.stringify(workspaces.map(workspaceForStorage))); } catch (e) {}
             }, [workspaces]);
 
             useEffect(() => {
@@ -2911,7 +3322,7 @@
             };
 
             const handleGlobalClear = () => {
-                if (activeTab === 'decoderx') updateWorkspace(activeWorkspaceId, { input: '', output: '', expectedHash: '' });
+                if (activeTab === 'decoderx') updateWorkspace(activeWorkspaceId, { input: '', output: '', expectedHash: '', jwtKey: '' });
                 else if (activeTab === 'curl') { setCurlInput(''); setCurlParsed(null); }
                 setToast("Cleared");
             };
@@ -2961,7 +3372,7 @@
                 <div className="flex flex-col h-full w-full overflow-hidden select-none relative">
                     
                     {/* TOP APPLICATION BAR */}
-                    <header className={`h-12 sm:h-14 border-b px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <header className={`dx-bar h-12 sm:h-14 border-b px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                         
                         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
                             <div className="relative flex items-center gap-2.5 shrink-0">
@@ -2971,7 +3382,7 @@
                                 >
                                     <Icons.Shield size={18} className="text-blue-500" />
                                 </div>
-                                <div className="hidden xs:block leading-tight">
+                                <div className="leading-tight">
                                     <h1 className="text-[13px] sm:text-sm font-semibold tracking-tight">
                                         DecoderX <span className="text-blue-500 font-bold">Pro</span>
                                     </h1>
@@ -3031,21 +3442,23 @@
                             </div>
                         </div>
 
-                        {/* TOP MODULE TABS */}
-                        <div className="flex shrink-0">
-                            <button onClick={() => setActiveTab('decoderx')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'decoderx' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                <Icons.Terminal size={13}/> <span>Editor</span>
-                            </button>
-                            <button onClick={() => setActiveTab('jwt')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'jwt' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                <Icons.Lock size={13}/> <span>JWT</span>
-                            </button>
-                            <button onClick={() => setActiveTab('curl')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'curl' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                <Icons.Layers size={13}/> <span>cURL</span>
-                            </button>
-                            <button onClick={() => setActiveTab('diff')} className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${activeTab === 'diff' ? (isDark ? 'border-blue-500 text-blue-400' : 'border-blue-600 text-blue-600') : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-                                <Icons.GitCompare size={13}/> <span className="hidden md:inline">Diff</span>
-                            </button>
-                        </div>
+                        <nav aria-label="Tools" className="dx-nav">
+                            {[
+                                ['decoderx', Icons.Terminal, 'Editor'],
+                                ['jwt', Icons.Lock, 'JWT', ' Inspector'],
+                                ['time', Icons.Clock, 'Time', ' Converter'],
+                                ['curl', Icons.Layers, 'cURL'],
+                                ['diff', Icons.GitCompare, 'Diff']
+                            ].map(([id, Icon, name, suffix = '']) => (
+                                <button key={id} type="button" onClick={() => {
+                                        if (id === 'time') setTimeOpened(true);
+                                        setActiveTab(id);
+                                    }}
+                                    aria-pressed={activeTab === id} aria-label={name + suffix} title={name + suffix}>
+                                    <Icon size={14}/><span>{name}<span className="dx-long">{suffix}</span></span>
+                                </button>
+                            ))}
+                        </nav>
 
                         {/* RIGHT ACTIONS */}
                         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -3162,9 +3575,10 @@
                                                 {activeWs.algo === 'jwt' ? 'HS256 Secret:' : 'Secret Key:'}
                                             </span>
                                             <input
-                                                type="text"
-                                                value={activeWs.secretKey || ''}
-                                                onChange={e => updateWorkspace(activeWorkspaceId, { secretKey: e.target.value })}
+                                                type={activeWs.algo === 'jwt' ? 'password' : 'text'}
+                                                autoComplete="off" spellCheck="false"
+                                                value={(activeWs.algo === 'jwt' ? activeWs.jwtKey : activeWs.secretKey) || ''}
+                                                onChange={e => updateWorkspace(activeWorkspaceId, activeWs.algo === 'jwt' ? { jwtKey: e.target.value } : { secretKey: e.target.value })}
                                                 placeholder={activeWs.algo === 'jwt' ? 'Verify key...' : 'Passphrase...'}
                                                 className="w-28 sm:w-36 bg-transparent font-mono font-medium text-blue-500 outline-none"
                                             />
@@ -3182,29 +3596,29 @@
                             ) : activeTab === 'curl' ? (
                                 <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.Layers size={13}/> cURL Inspector</div>
                             ) : activeTab === 'jwt' ? (
-                                <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.Lock size={13}/> JWT Debugger</div>
+                                <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.Lock size={13}/> JWT Inspector</div>
+                            ) : activeTab === 'time' ? (
+                                <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                    <h2 className="text-[11px] font-semibold uppercase tracking-widest flex items-center gap-2"><Icons.Clock size={14}/> Time Converter</h2>
+                                    <span className="hidden sm:inline">Edit either field to convert between Unix and date &amp; time.</span>
+                                </div>
                             ) : (
                                 <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Icons.GitCompare size={13}/> Payload Diff</div>
                             )}
 
-                            {activeTab !== 'diff' && activeTab !== 'jwt' && (
+                            {(activeTab === 'decoderx' || activeTab === 'curl') && (
                                 <div className="flex items-center gap-1.5 ml-auto shrink-0">
                                     <input type="file" ref={fileInputRef} onChange={handleGlobalFileLoad} className="hidden" accept=".txt,.json,.xml,.csv,.log,.md,.bin,.key,.pem" />
                                     <button onClick={() => fileInputRef.current.click()} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-600 hover:bg-slate-100'}`}><Icons.Upload size={12} /> <span className="hidden xs:inline">Import</span></button>
-                                    <button onClick={() => {
-                                        if (activeTab === 'decoderx') updateWorkspace(activeWorkspaceId, { input: '', output: '', expectedHash: '' });
-                                        else if (activeTab === 'curl') { setCurlInput(''); setCurlParsed(null); }
-                                        setGlobalClearKey(prev => prev + 1);
-                                        setToast("Cleared");
-                                    }} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Clear</span></button>
+                                    <button onClick={handleGlobalClear} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Clear</span></button>
                                 </div>
                             )}
                             {activeTab === 'jwt' && (
                                 <div className="flex items-center gap-1.5 ml-auto shrink-0">
                                     <button onClick={() => {
-                                        setGlobalClearKey(prev => prev + 1);
-                                        setToast("Cleared");
-                                    }} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> <span className="hidden xs:inline">Reset Token</span></button>
+                                        setTokenReset(prev => prev + 1);
+                                        setToast("Token and key cleared");
+                                    }} className={`flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium rounded border transition-colors ${isDark ? 'border-red-900/40 text-red-400 hover:bg-red-900/30' : 'border-red-200 text-red-600 hover:bg-red-50'}`}><Icons.Trash2 size={12} /> Reset Token</button>
                                 </div>
                             )}
                         </div>
@@ -3237,10 +3651,13 @@
                                     />
                                 </div>
                                 <div className={activeTab === 'jwt' ? "block h-full animate-fade-in" : "hidden"}>
-                                    <JwtDebuggerTab key={globalClearKey} isDark={isDark} setToast={setToast} />
+                                    <JwtInspectorTab key={tokenReset} active={activeTab === 'jwt'} setToast={setToast}/>
+                                </div>
+                                <div className={activeTab === 'time' ? "block h-full animate-fade-in" : "hidden"}>
+                                    {timeOpened && <TimeConverterTab setToast={setToast}/>}
                                 </div>
                                 <div className={activeTab === 'diff' ? "block h-full animate-fade-in" : "hidden"}>
-                                    <DiffCheckerTab key={globalClearKey} isDark={isDark} setToast={setToast} />
+                                    <DiffCheckerTab isDark={isDark} setToast={setToast} />
                                 </div>
                             </div>
                         </div>
