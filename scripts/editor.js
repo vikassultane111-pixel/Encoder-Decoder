@@ -89,10 +89,12 @@ function panel(side){
   const d=current(),first=side==='in',diff=d.tool==='diff',jwt=d.tool==='jwt',time=d.tool==='time';
   const label=diff?(first?'Original':'Modified'):first?(jwt?'Token':time?'Date or timestamp':'Input'):(jwt?'Decoded':time?'Converted time':'Output');
   const expanded=zoom===side;
+  const copyTitle=diff?(first?'Copy original text':'Copy modified text'):(first?'Copy input':'Copy output');
+  const quickCopy=action('copy','copy','',first?copyTitle:copyTitle+' to clipboard','pane-action',side,16);
   const mainAction=first?
-    action('paste','clipboard','Paste','Paste from clipboard','pane-action','in',19)+action('input-menu','more','','Input actions','ghost','',21):
+    quickCopy+action('paste','clipboard','Paste','Paste from clipboard','pane-action','in',19)+action('input-menu','more','','Input actions','ghost','',21):
     (!diff&&!jwt&&!time&&catalog[d.tool].option!=='count'?action('chain','chain','','Chain output to input','ghost','',18):'')+
-    action('qr','qr','','Show output QR code','ghost','',17)+action('copy','copy','Copy',diff?'Copy modified text':'Copy output','pane-action','out',19)+action('download','download','','Download output','ghost','',20);
+    action('qr','qr','','Show output QR code','ghost','',17)+action('copy','copy','Copy',copyTitle,'pane-action','out',19)+action('download','download','','Download output','ghost','',20);
   const back=expanded?action('expand','shrink','','Restore split view','restore',side,16):'';
   const hint=d.tool==='jwt'?'Paste a JWT here…':d.tool==='time'?'Enter Unix time or a date…':diff?'Paste original text…':catalog[d.tool].option==='count'?d.tool==='uuid'?'How many UUIDs? (1–100)':'Length (12–128)':d.tool==='regex'?'Pattern, then --- on its own line, then text…':d.tool==='base64'&&d.mode?'Paste Base64 here…':'Type or paste here…';
   const body=first?(time?timeInput(d):editorMarkup('input',label,hint)+(jwt?jwtControls(d):'')):diff?editorMarkup('second',label,'Paste modified text…'):`<div id="output" class="${jwt||time?'inspector':'code result'}" tabindex="0" role="region" aria-label="${label}"></div>`;
@@ -101,7 +103,7 @@ function panel(side){
   const feedback=first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>';
   const typeTag=first&&!time&&!jwt&&!diff?`<button id="jsonLabel" class="type-tag" hidden type="button"></button>`:'';
   return `<section id="${side}Panel" class="panel">
-    <div class="panelhead"><strong>${label}</strong>${typeTag}
+    <div class="panelhead"><strong>${label}</strong>${first?typeTag:quickCopy}
     <div class="spacer"></div>${mainAction}${back}</div>
     ${body}
     <footer class="panel-foot">${stats}${feedback}${wrap}</footer>
@@ -175,10 +177,10 @@ function syncControls(){
   const result=d.tool==='diff'?d.second:d.output;
   if($('inCount'))$('inCount').textContent=textCount(d.input);
   if($('outCount'))$('outCount').textContent=textCount(result);
-  for(const button of $('outPanel').querySelectorAll('[data-act="download"], [data-act="copy"]')){
+  $('inPanel').querySelector('[data-act="copy"]').disabled=!d.input;
+  for(const button of $('outPanel').querySelectorAll('[data-act="download"], [data-act="copy"], [data-act="chain"], [data-act="qr"]')){
     button.disabled=!result;
   }
-  for(const button of $('outPanel').querySelectorAll('[data-act=chain],[data-act=qr]'))button.disabled=!result;
   syncFormats(d);
 }
 function setStatus(text,kind=''){
