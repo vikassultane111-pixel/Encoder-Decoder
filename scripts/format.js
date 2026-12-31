@@ -74,6 +74,7 @@ function formatInput(style){
   }catch(e){notify(e.message);}
 }
 function formatOutput(style){
+  deferSave();
   const d=current();
   if(d.tool==='json')d.mode=style==='min'?1:0;
   d.style=style;

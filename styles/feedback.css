@@ -48,3 +48,42 @@
   @keyframes dx-pop { from { transform:scale(.9);opacity:.4 } }
   @keyframes dx-reveal { from { opacity:0; translate:0 3px } }
 }
+
+.worktab:first-child { padding-right:14px }
+#saveState { color:var(--muted); font-size:11px; gap:6px; padding:5px 7px; margin-right:6px }
+#saveState::before { content:""; background:var(--success); border-radius:50%; width:6px; height:6px }
+#saveState.temporary::before { background:var(--hint) }
+#saveState:hover { color:var(--accent) }
+@media(max-width:1100px){#saveState{display:none}}
+.side-controls { display:flex; align-items:center }
+#sidebar .side-controls .square { width:var(--row); justify-content:center; padding:0 }
+@media(min-width:971px){.collapsed .side-controls{flex-direction:column-reverse}}
+.type-tag:disabled { opacity:1; cursor:default }
+.type-tag:enabled:hover { box-shadow:0 0 0 1px var(--accent) }
+.btn.danger { color:#fff; background:#c33546 }
+[data-act="clear-all"]:hover { color:var(--error)!important }
+.feedback-form textarea { display:block; width:100%; padding:12px; border-radius:8px; resize:vertical; background:var(--paper); border:1px solid var(--edge) }
+.feedback-form input,.feedback-form select { width:65% }
+.qr-image svg { width:min(100%,330px); height:auto; margin:auto; shape-rendering:crispEdges }
+.settings .credit a.btn { text-decoration:none }
+@container panel (max-width:350px){.panelhead .btn.square{width:31px}}
+
+#sidebar .brand { display:flex; align-items:center; gap:0; padding:0 14px }
+#sidebar .brand button { width:auto; padding:0 5px; border-radius:6px }
+#sidebar .brand .unfold { display:none }
+#sidebar .brand button:hover { background:#ffffff08 }
+#sidebar [data-act="presence"] { color:#bbc8da; font-size:12px }
+#onlineCount { display:flex; align-items:center; gap:6px; margin-left:auto; font:12px var(--mono) }
+#onlineCount:before { content:""; width:6px; height:6px; border-radius:50%; background:#4ad1a5 }
+@media(min-width:971px){
+  .collapsed #sidebar .brand { padding:0; justify-content:center }
+  .collapsed #sidebar .brand :is(.wordmark,[data-act=shield]) { display:none }
+  .collapsed #sidebar .brand .unfold { display:inline-flex }
+  .collapsed #sidebar .brand .unfold svg { width:20px }
+  .collapsed #sidebar #onlineCount { display:none }
+}
+.online-total { display:grid; grid-template-columns:1fr auto; border-radius:10px; padding:15px; background:var(--tint); color:var(--accent); align-items:center }
+#liveTotal { grid-row:1/3; grid-column:2; font-size:17px }
+#liveDetail { font-size:12px; color:var(--muted) }
+.own-address { display:flex; align-items:center; justify-content:space-between; color:var(--muted); gap:12px; font-size:12px }
+#ownAddress { display:block; color:var(--ink); margin-top:6px; font-size:14px; overflow-wrap:anywhere }

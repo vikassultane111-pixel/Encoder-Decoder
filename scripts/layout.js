@@ -6,12 +6,18 @@ function drawTop(){
   const rows=(list,act,pick)=>Object.entries(list).map(([key,[label,ico]])=>
     `<button data-act="${act}" data-val="${key}" aria-label="${esc(label)}" title="${esc(label)}" ${key===pick?'aria-current="page"':''}>${icon(ico,20)}<span>${esc(label)}</span></button>`).join('');
   $('sidebar').innerHTML=`
-    <button class="brand" data-act="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar">${icon('logo',33)}<span>DecoderX <b>Pro</b></span></button>
+    <div class="brand"><button data-act="shield" title="Triple-click for browser activity" aria-label="Browser activity shortcut">${icon('logo',33)}</button>
+      <button class="wordmark" data-act="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar"><span>DecoderX <b>Pro</b></span></button>
+      <button class="unfold" data-act="sidebar" aria-label="Expand sidebar" title="Expand sidebar">${icon('sidebar',18)}</button></div>
     <div class="navscroll">
       <nav aria-label="Workspace"><h2>Workspace</h2>${rows({editor:['Editor','code'],...workTools},'workspace',selected)}</nav>
       <nav aria-label="Categories"><h2>Categories</h2>${rows(groups,'category',special?'':t.group)}</nav>
     </div>
-    <div class="sidefooter">${action('settings','settings','Settings','Settings','','',21)}</div>`;
+    <div class="sidefooter">
+      <button data-act="presence" title="Browser activity and your IP" aria-label="Browser activity and your IP">${icon('users',18)}<span>Browser activity</span><span id="onlineCount"></span></button>
+      <div class="side-controls">${action('settings','settings','Settings','Settings','','',21)}
+      ${action('theme',prefs.theme==='dark'?'sun':'moon','','Toggle theme','', '',18)}</div>
+    </div>`;
   const manual=!['diff','jwt','time'].includes(d.tool)&&(!prefs.auto||t.option==='count');
   const mode=t.modes.length&&d.tool!=='json'?`<div class="operation" role="group" aria-label="Operation">${t.modes.map((label,i)=>`<button data-act="mode" data-val="${i}" aria-pressed="${d.mode===i}">${label}</button>`).join('')}</div>`:'';
   $('topbar').innerHTML=`
@@ -22,10 +28,12 @@ function drawTop(){
       <button data-act="tools" class="toolbtn" aria-haspopup="dialog" title="Switch tool (Ctrl K)" aria-label="Switch tool, ${esc(t.name)}"><span>${esc(t.name)}</span>${icon('down',18)}</button>
     </div>${mode}
     <div class="app-actions">
+      <button id="saveState" data-act="settings" aria-label="Draft storage settings"></button>
       ${manual?action('run','bolt',t.option==='count'?'Generate':'Run','Run tool','primary'):''}
       ${action('import','upload', 'Import','Import text file','outline')}
       ${action('more','more','','More actions','ghost','',22)}
     </div>`;
+  renderPresence();
   document.title=t.name+' · DecoderX Pro';
 }
 function renderTabs(){
@@ -33,7 +41,7 @@ function renderTabs(){
   bar.innerHTML=tabs.map((tab,i)=>`
     <div class="worktab ${i===active?'active':''}">
       <button data-act="tab" data-val="${i}" aria-pressed="${i===active}" title="${esc(tab.name)} · Double-click to rename">${icon('documentCode',14)}<span>${esc(tab.name)}</span></button>
-      ${action('remove','x','','Close '+tab.name,'',i,16)}
+      ${i===0?'':action('remove','x','','Close '+tab.name,'',i,16)}
     </div>`).join('')+action('new','plus','New tab','New tab','','',19);
   bar.querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -50,8 +58,8 @@ function openMore(anchor,inputMenu=false){
   const options=inputMenu?
     line('copy','copy','Copy input','in')+common+'<hr>'+line('wrap','wrap',prefs.wrap?'Turn off word wrap':'Turn on word wrap')+line('expand',zoom?'shrink':'expand',zoom?'Restore split view':'Expand input','in'):
     line('tools','grid','All tools','','Ctrl K')+line('rename','pencil','Rename tab')+line('new','plus','New tab','','Alt N')+
-    '<hr>'+expand+line('stats','align','Text statistics')+common+
-    '<hr>'+line('settings','settings','Settings')+line('shortcuts','keyboard','Keyboard shortcuts')+line('about','info','About '+tool.name);
+    '<hr>'+expand+line('stats','align','Text statistics')+common+line('clear-all','trash','Clear all tabs')+
+    '<hr>'+line('settings','settings','Settings')+line('shortcuts','keyboard','Keyboard shortcuts')+line('feedback','message','Feedback')+line('about','info','About '+tool.name);
   el.className='more-menu';
   el.innerHTML=`<h2 class="sr-only" id="modal-name">${inputMenu?'Input':'More'} actions</h2><div class="menuitems">${options}</div>`;
   const rect=anchor.getBoundingClientRect();
@@ -84,7 +92,7 @@ function settings(){
     <label>Word wrap ${switcher('wrap',[['true','On'],['false','Off']])}</label>
     <label>Auto-convert ${switcher('auto',[['true','On'],['false','Off']])}</label>
     <label>Remember drafts ${switcher('remember',[['true','On'],['false','Off']])}</label>
-    <p>By default, reloading clears new drafts. Remember drafts saves input text locally on this device. Key fields, JWT, cURL, AES, HMAC and password drafts are excluded.</p>
+    <p>Autosave keeps your tabs and inputs in this browser. Key fields, JWT, cURL, AES, HMAC and password drafts stay in memory. Turn it off to remove saved drafts on this device.</p>
     ${legacyAvailable()?action('restore-legacy','recent','Import previous tabs','Import previous tabs','outline'):''}
     <div class="credit"><span>Mr Shiva · <a href="https://83fd6d72.decoderx.pages.dev/" target="_blank" rel="noopener noreferrer">Previous version</a></span> ${action('dismiss','','Done','Done','primary')}</div>
   </div>`);
@@ -118,7 +126,7 @@ function applySetting(key,value){
   const d=current();
   prefs[key]=(key==='font'&&value!=='auto')||(key==='indent'&&value!=='tab')?Number(value):['auto','nums','wrap','remember'].includes(key)?value==='true':value;
   if(key==='remember'&&!prefs.remember){
-    try{localStorage.removeItem(draftsKey);}catch{notify('Could not remove saved drafts');}
+    try{localStorage.removeItem(draftsKey);savePending=false;clearTimeout(saveTimer);}catch{notify('Could not remove saved drafts');}
   }
   if(key==='auto'&&prefs.auto){
     for(const tab of tabs)for(const item of Object.values(tab.drafts))if(item.waiting)item.dirty=true;

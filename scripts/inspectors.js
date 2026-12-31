@@ -43,10 +43,10 @@ function timeView(d){
 }
 function bindInspectors(d){
   if(d.tool==='jwt')$('input-body').classList.add('token-editor');
-  if($('zone'))$('zone').onchange=e=>{d.zone=e.target.value;runNow();};
+  if($('zone'))$('zone').onchange=e=>{d.zone=e.target.value;deferSave();runNow();};
   if($('units')){
     $('units').value=d.unit;
-    $('units').onchange=e=>{d.unit=e.target.value;runNow();};
+    $('units').onchange=e=>{d.unit=e.target.value;deferSave();runNow();};
     $('picker').onchange=e=>{if(e.target.value)setInput(e.target.value.replace('T',' '));};
   }
   if($('verifyKey')){

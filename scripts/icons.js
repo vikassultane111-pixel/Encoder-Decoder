@@ -1,5 +1,9 @@
 'use strict';
 const paths={
+ users:'M15 21v-2q0-4-4-4H6q-4 0-4 4v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 3.5q6 3.5 0 7 M18 15q4 1 4 5',
+ qr:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M21 14v3m-7 4h3m4-1v1',
+ chain:'M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3',
+ message:'M4 4h16v12H9l-5 4z M8 8h8m-8 4h5',
  layout:'M3 4h18v16H3z M3 10h18 M10 4v16',
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  desktop:'M4 4h16q2 0 2 2v10H2V6q0-2 2-2 M12 16v4 M8 20h8',

@@ -1,9 +1,9 @@
 'use strict';
 
-let tabCounter=0,active=0,zoom='',recent=['json'],toastTimer;
+let tabCounter=0,active=0,zoom='',recent=[defaultTool],toastTimer;
 const makeTab=id=>({
   name:++tabCounter===1?'Main Payload':'Tab '+tabCounter,
-  tool:id,editor:Object.hasOwn(workTools,id)?'json':id,drafts:{}
+  tool:id,editor:Object.hasOwn(workTools,id)?defaultTool:id,drafts:{}
 });
 const tabs=[];
 function newDraft(id){
@@ -43,7 +43,7 @@ function toggleSidebar(open){
     root.classList.toggle('drawer',show);
     $('main').inert=show;
     $('sidebar').inert=!show;
-    if(show)$('sidebar').querySelector('.brand').focus();
+    if(show)$('sidebar').querySelector('.wordmark').focus();
     else if($('sidebar').contains(document.activeElement))$('topbar').querySelector('.burger').focus();
   }else{
     $('main').inert=$('sidebar').inert=false;
@@ -75,6 +75,7 @@ function chooseTool(id){
 }
 function setInput(value){
   const d=current();
+  deferSave();
   d.input=value;d.inStyle='';d.sample=false;$('input').value=value;
   if(d.tool==='diff')showDiff();
   else{alignLines('input');queueRun();}
@@ -135,36 +136,38 @@ function swapText(d){
     d.input=d.output;
     if(d.tool==='json'||catalog[d.tool].modes===basicModes||['gzip','deflate','aes','defang'].includes(d.tool))d.mode=1-d.mode;
   }
-  d.inStyle='';d.output='';d.raw='';d.dirty=true;d.sample=false;showWorkspace();
+  d.inStyle='';d.output='';d.raw='';d.dirty=true;d.sample=false;showWorkspace();deferSave();
   $('rail').querySelector('.swap')?.classList?.add('moving');
 }
 function activate(i){
   active=i;zoom='';
   chooseTool(current().tool);
 }
-function newTab(){
-  if(tabs.length>=12)return notify('Close a workspace to open another');
-  const d=current(),id=d.tool;
+function newTab(id=defaultTool,mode){
+  if(tabs.length>=tabLimit)return notify('Close a workspace to open another');
   tabs.push(makeTab(id));active=tabs.length-1;
-  Object.assign(current(),{mode:d.mode,indent:d.indent,seen:true});activate(active);
+  current().seen=true;
+  if(mode!==undefined)current().mode=mode;
+  activate(active);
 }
 function closeTab(i){
+  if(!Number.isInteger(i)||i<1||!tabs[i])return;
   if(Object.values(tabs[i].drafts).some(d=>!d.sample&&(d.input||d.second||d.key))){
     dialog('Close '+tabs[i].name+'?',`<div class="settings"><p>This clears the inputs in this workspace.</p><div class="credit">${action('dismiss','','Cancel','Cancel','outline')}${action('confirmed','','Close workspace','Close this workspace','primary',i)}</div></div>`);
   }else removeTab(i);
 }
 function removeTab(i){
-  if(tabs.length===1){
-    tabCounter=0;
-    tabs[0]=makeTab('json');tabs[0].name='Main Payload';
-    current().seen=true;activate(0);return;
-  }
+  if(!Number.isInteger(i)||i<1||!tabs[i])return;
   tabs.splice(i,1);activate(Math.max(0,active-(i<=active?1:0)));
 }
 async function handle(act,v,button){
   const d=current();
   if($('modal').open&&$('modal').classList.contains('more-menu'))dismiss();
   switch(act){
+    case 'presence':return showPresence();
+    case 'shield':return handleShield();
+    case 'live-refresh':return lookupAddress();
+    case 'copy-address':return copyText(ownIp);
     case 'sidebar':return toggleSidebar();
     case 'workspace':return chooseTool(v==='editor'?tabs[active].editor:v);
     case 'category':toggleSidebar(false);return library(v);
@@ -203,20 +206,27 @@ async function handle(act,v,button){
     case 'about':return dialog(catalog[d.tool].name,`<div class="settings"><p>${esc(catalog[d.tool].description)}</p>${action('tools','grid','Browse all tools','Browse all tools','outline')}</div>`);
     case 'shortcuts':return shortcuts();
     case 'dismiss':return dismiss();
-    case 'clear':zoom='';Object.assign(d,newDraft(d.tool),{mode:d.mode,zone:d.zone,unit:d.unit,indent:d.indent,seen:true});showWorkspace();$('input').focus();return;
+    case 'clear-all':return askClearAll();
+    case 'clear-confirmed':return clearWorkspaces();
+    case 'qr':return qrCode();
+    case 'chain':return chainOutput();
+    case 'suggested':return useSuggestion(v);
+    case 'theme':prefs.theme=prefs.theme==='light'?'dark':'light';savePrefs();applyPrefs();drawTop();return;
+    case 'feedback':return feedback();
+    case 'clear':deferSave();zoom='';Object.assign(d,newDraft(d.tool),{mode:d.mode,zone:d.zone,unit:d.unit,indent:d.indent,seen:true});showWorkspace();$('input').focus();return;
     case 'sample':
       if(!d.sample&&(d.input||d.second)){
-        if(tabs.length>=12)return notify('Close a tab to open the sample');
-        newTab();
+        if(tabs.length>=tabLimit)return notify('Close a tab to open the sample');
+        newTab(d.tool,d.mode);
       }
-      sample(current());zoom='';return showWorkspace();
+      sample(current());deferSave();zoom='';return showWorkspace();
     case 'import':$('openFile').click();return;
     case 'format-in':return formatInput(v);
     case 'format-out':return formatOutput(v);
     case 'mode':{
       if(d.mode===+v)return;
       if(d.sample&&catalog[d.tool].modes===basicModes&&d.output)d.input=d.output;
-      d.mode=+v;d.inStyle='';d.dirty=true;return showWorkspace();
+      d.mode=+v;d.inStyle='';d.dirty=true;deferSave();return showWorkspace();
     }
     case 'swap':return swapText(d);
     case 'expand':zoom=zoom?'':v;return showWorkspace();
@@ -303,8 +313,8 @@ async function readLocalFile(file){
     const text=await file.text();
     if(d!==current())return;
     if(d.input&&!d.sample){
-      if(tabs.length>=12)return notify('Close a tab before importing');
-      newTab();
+      if(tabs.length>=tabLimit)return notify('Close a tab before importing');
+      newTab(d.tool,d.mode);
       tabs[active].name=file.name.slice(0,52);
       renderTabs();
     }
@@ -314,11 +324,12 @@ async function readLocalFile(file){
 }
 window.addEventListener('resize',realign);
 document.fonts.ready.then(realign);
-window.addEventListener('pagehide',saveSession);
+window.addEventListener('pagehide',flushSession);
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='hidden'&&prefs.remember)saveSession();
+  if(document.visibilityState==='hidden')flushSession();
 });
 restoreSession();
-current().seen=true;
+recent=[current().tool];current().seen=true;
 draw();
 toggleSidebar(false);
+startPresence();

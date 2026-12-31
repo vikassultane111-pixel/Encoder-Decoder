@@ -49,7 +49,7 @@ function alignLines(id,diffs){
   if(!heavy){
     const jwt=current().tool==='jwt'&&/^[\w-]+\.[\w-]+\.[\w-]*$/.test(field.value)&&field.value.length<8000;
     const json=!diffs&&isJsonDocument(field.value);
-    if(id==='input'&&$('jsonLabel'))$('jsonLabel').hidden=!json;
+    if(id==='input'&&$('jsonLabel'))suggestTool(field.value,json);
     mirror.classList.toggle('syntax',json);
     field.classList.toggle('segmented',jwt||json);
     mirror.innerHTML=jwt?'<div class="line" data-num="1">'+field.value.split('.').map((part,i)=>'<span class="'+['key','str','bool'][i]+'">'+esc(part)+'</span>').join('<span class="period">.</span>')+'</div>':linesHTML(field.value,json,diffs);
@@ -73,7 +73,7 @@ function bindField(id,prop){
     if(d.sample&&field.selectionStart===field.selectionEnd)field.select();
   };
   field.oninput=()=>{
-    d[prop]=field.value;
+    d[prop]=field.value;deferSave();
     d.sample=false;d.inStyle='';
     if(d.tool==='diff')showDiff();
     else{alignLines(id);queueRun();}
@@ -91,14 +91,15 @@ function panel(side){
   const expanded=zoom===side;
   const mainAction=first?
     action('paste','clipboard','Paste','Paste from clipboard','pane-action','in',19)+action('input-menu','more','','Input actions','ghost','',21):
-    action('copy','copy','Copy',diff?'Copy modified text':'Copy output','pane-action','out',19)+action('download','download','','Download output','ghost','',20);
+    (!diff&&!jwt&&!time&&catalog[d.tool].option!=='count'?action('chain','chain','','Chain output to input','ghost','',18):'')+
+    action('qr','qr','','Show output QR code','ghost','',17)+action('copy','copy','Copy',diff?'Copy modified text':'Copy output','pane-action','out',19)+action('download','download','','Download output','ghost','',20);
   const back=expanded?action('expand','shrink','','Restore split view','restore',side,16):'';
   const hint=d.tool==='jwt'?'Paste a JWT here…':d.tool==='time'?'Enter Unix time or a date…':diff?'Paste original text…':catalog[d.tool].option==='count'?d.tool==='uuid'?'How many UUIDs? (1–100)':'Length (12–128)':d.tool==='regex'?'Pattern, then --- on its own line, then text…':d.tool==='base64'&&d.mode?'Paste Base64 here…':'Type or paste here…';
   const body=first?(time?timeInput(d):editorMarkup('input',label,hint)+(jwt?jwtControls(d):'')):diff?editorMarkup('second',label,'Paste modified text…'):`<div id="output" class="${jwt||time?'inspector':'code result'}" tabindex="0" role="region" aria-label="${label}"></div>`;
   const stats=!jwt&&!time?`<span class="counts" id="${side}Count"></span>`:'';
   const wrap=first&&!jwt&&!time?`<button class="wrap-toggle" data-act="wrap" aria-pressed="${prefs.wrap}" title="Toggle word wrap">${icon('wrap',15)}<span>Wrap</span></button>`:'';
   const feedback=first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>';
-  const typeTag=first&&!time&&!jwt&&!diff?`<span id="jsonLabel" class="type-tag" hidden>${icon('wand',12)}JSON Data</span>`:'';
+  const typeTag=first&&!time&&!jwt&&!diff?`<button id="jsonLabel" class="type-tag" hidden type="button"></button>`:'';
   return `<section id="${side}Panel" class="panel">
     <div class="panelhead"><strong>${label}</strong>${typeTag}
     <div class="spacer"></div>${mainAction}${back}</div>
@@ -169,6 +170,7 @@ function textCount(text){
 
 function syncControls(){
   const d=current();
+  paintSaveState();
   $('example').hidden=Boolean(d.input);
   const result=d.tool==='diff'?d.second:d.output;
   if($('inCount'))$('inCount').textContent=textCount(d.input);
@@ -176,6 +178,7 @@ function syncControls(){
   for(const button of $('outPanel').querySelectorAll('[data-act="download"], [data-act="copy"]')){
     button.disabled=!result;
   }
+  for(const button of $('outPanel').querySelectorAll('[data-act=chain],[data-act=qr]'))button.disabled=!result;
   syncFormats(d);
 }
 function setStatus(text,kind=''){
@@ -247,6 +250,7 @@ function showWorkspace(){
 }
 let runTimer,revision=0;
 function queueRun(){
+  deferSave();
   const d=current();
   clearTimeout(runTimer);
   revision++;
@@ -263,6 +267,7 @@ async function runNow(){
   const d=current(),stamp=++revision;
   clearTimeout(runTimer);
   if(d.tool==='diff')return showDiff();
+  if(d.waiting)deferSave();
   d.waiting=false;d.dirty=true;
   try{
     if(d.input.length>5242880)throw Error('Use up to 5 MB of text per input.');

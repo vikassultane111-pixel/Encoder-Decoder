@@ -6,7 +6,7 @@ const groups = {
   network:['Network','nodes'], ciphers:['Ciphers & Crypto','padlock'],
   extract:['Extractors','archive'], utilities:['Utilities','wrench']
 };
-const workTools = { time:['Time Converter','calendar'], curl:['cURL','prompt'], diff:['Diff','split'] };
+const workTools = { jwt:['JWT Inspector','jwt'], time:['Time Converter','calendar'], curl:['cURL','prompt'], diff:['Diff','split'] };
 const catalog = {};
 function register(group, rows) {
   for (const [id,name,ico,description,modes=[],sample='',option=''] of rows) {
