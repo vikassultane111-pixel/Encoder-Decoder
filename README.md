@@ -19,7 +19,7 @@ Run `node tests/verify.mjs` and `node tests/workspace.mjs` with Node 24. The fir
 - Draft autosave is on by default. A saved preference to turn it off is respected. Input, selected tools, tab names, active tab and modes are saved in local storage. Results are recomputed on reload. Examples, key fields, JWT, cURL, AES, HMAC and password tool drafts are excluded. Other inputs may contain private information. Turn off Remember drafts in Settings on shared devices.
 - The first launch without a saved session can import compatible v3 workspaces and their theme on the same origin. Older backups are left untouched. Preview and production domains have separate browser storage.
 - The cURL view summarizes text locally and never executes commands. The Diff view compares matching line positions. Select a detected format label to open the matching tool. Chain reuses the output without reversing the mode. The QR button renders locally with Kazuhiko Arase's QR Code Generator under the MIT license in `vendor`.
-- Select Browser activity, or triple-click the shield. Visible pages are counted within this browser using BroadcastChannel. Show IP reads Cloudflare's same-origin trace endpoint on demand. The app neither stores the IP in local storage nor broadcasts it. There is no global visitor list.
+- Choose My IP in the sidebar or triple-click the shield. Your address is read from Cloudflare’s same-origin trace endpoint only while using this dialog. DecoderX does not track visitors, store addresses or broadcast data between browsers.
 - Feedback opens a WhatsApp draft only after the user fills the form and clicks Open WhatsApp. It does not include editor content.
 
 ## Project structure

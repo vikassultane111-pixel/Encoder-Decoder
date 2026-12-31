@@ -11,7 +11,7 @@ const divs={},fake=(id)=>divs[id]??={
 };
 const document={body:{append(){}},documentElement:fake('root'),addEventListener(){}, fonts:{ready:Promise.resolve()},getElementById(id){if(['parameter','verifyKey','zone','units','second'].includes(id))return null;return fake(id)}};
 const win={addEventListener(){}},storage=new Map(),localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
-const init=()=>new Function('document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable,jsonIssue,textCount,flushSession,renderPresence,textStats};')(document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
+const init=(fetchImpl)=>new Function('fetch','document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable,jsonIssue,textCount,flushSession,textStats};')(fetchImpl,document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
 const {current,handle,chooseTool,tabs,setInput,runNow,saveSession,prefs,applySetting,formatJSON}=init();
 const step=()=>new Promise(res=>setImmediate(res));
 await step();
@@ -133,3 +133,24 @@ assert.deepEqual(blank.textStats('a a\nb🙂'),[2,3,6,9,'2.25']);
 assert.deepEqual(blank.textStats(''),[0,0,0,0,'0.00']);
 await blank.handle('theme');
 assert.ok(['Session only','Autosave on'].includes(fake('saveState').textContent));
+
+let requests=0;
+const ipCheck=init(async (url,options)=>{
+  requests++;
+  assert.equal(url,'/cdn-cgi/trace');
+  assert.equal(options.credentials,'omit');
+  assert.equal(options.cache,'no-store');
+  return new Response('ip=2001:db8::9\n');
+});
+assert.equal(requests,0);
+await ipCheck.handle('my-ip');
+assert.equal(fake('ownAddress').textContent,'2001:db8::9');
+assert.equal(fake('copyAddress').disabled,false);
+assert.equal(requests,1);
+assert.ok(!JSON.stringify([...storage]).includes('2001:db8::9'));
+await ipCheck.handle('dismiss');
+const offline=init(async()=>new Response('Unavailable',{status:503}));
+await offline.handle('my-ip');
+assert.equal(fake('copyAddress').disabled,true);
+assert.equal(fake('ipRefresh').textContent,'Retry');
+console.log('IP lookup is on demand, handles failures and keeps the address out of storage.');

@@ -81,6 +81,7 @@ function setInput(value){
   else{alignLines('input');queueRun();}
 }
 function dismiss(){
+  ipRequest?.abort();
   document.body.append($('toast'));$('toast').hidden=true;
   $('modal').close();
   $('modal').innerHTML='';
@@ -164,10 +165,10 @@ async function handle(act,v,button){
   const d=current();
   if($('modal').open&&$('modal').classList.contains('more-menu'))dismiss();
   switch(act){
-    case 'presence':return showPresence();
+    case 'my-ip':return showAddress();
     case 'shield':return handleShield();
-    case 'live-refresh':return lookupAddress();
-    case 'copy-address':return copyText(ownIp);
+    case 'ip-refresh':return lookupAddress();
+    case 'copy-address':return copyText($('ownAddress').textContent);
     case 'sidebar':return toggleSidebar();
     case 'workspace':return chooseTool(v==='editor'?tabs[active].editor:v);
     case 'category':toggleSidebar(false);return library(v);
@@ -332,4 +333,3 @@ restoreSession();
 recent=[current().tool];current().seen=true;
 draw();
 toggleSidebar(false);
-startPresence();

@@ -6,7 +6,7 @@ function drawTop(){
   const rows=(list,act,pick)=>Object.entries(list).map(([key,[label,ico]])=>
     `<button data-act="${act}" data-val="${key}" aria-label="${esc(label)}" title="${esc(label)}" ${key===pick?'aria-current="page"':''}>${icon(ico,20)}<span>${esc(label)}</span></button>`).join('');
   $('sidebar').innerHTML=`
-    <div class="brand"><button data-act="shield" title="Triple-click for browser activity" aria-label="Browser activity shortcut">${icon('logo',33)}</button>
+    <div class="brand"><button data-act="shield" title="Triple-click to see your public IP" aria-label="My IP shortcut">${icon('logo',33)}</button>
       <button class="wordmark" data-act="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar"><span>DecoderX <b>Pro</b></span></button>
       <button class="unfold" data-act="sidebar" aria-label="Expand sidebar" title="Expand sidebar">${icon('sidebar',18)}</button></div>
     <div class="navscroll">
@@ -14,7 +14,7 @@ function drawTop(){
       <nav aria-label="Categories"><h2>Categories</h2>${rows(groups,'category',special?'':t.group)}</nav>
     </div>
     <div class="sidefooter">
-      <button data-act="presence" title="Browser activity and your IP" aria-label="Browser activity and your IP">${icon('users',18)}<span>Browser activity</span><span id="onlineCount"></span></button>
+      <button data-act="my-ip" title="Show my public IP" aria-label="My IP">${icon('network',18)}<span>My IP</span></button>
       <div class="side-controls">${action('settings','settings','Settings','Settings','','',21)}
       ${action('theme',prefs.theme==='dark'?'sun':'moon','','Toggle theme','', '',18)}</div>
     </div>`;
@@ -33,7 +33,6 @@ function drawTop(){
       ${action('import','upload', 'Import','Import text file','outline')}
       ${action('more','more','','More actions','ghost','',22)}
     </div>`;
-  renderPresence();
   document.title=t.name+' · DecoderX Pro';
 }
 function renderTabs(){
