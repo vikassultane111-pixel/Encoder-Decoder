@@ -112,7 +112,7 @@ function settings(){
     <label>Remember drafts ${switcher('remember',[['true','On'],['false','Off']])}</label>
     <p>Autosave keeps your tabs and inputs in this browser. Key fields, JWT, cURL, AES, HMAC and password drafts stay in memory. Turn it off to remove saved drafts on this device.</p>
     ${legacyAvailable()?action('restore-legacy','recent','Import previous tabs','Import previous tabs','outline'):''}
-    <div class="credit"><span>Mr Shiva · <a href="https://83fd6d72.decoderx.pages.dev/" target="_blank" rel="noopener noreferrer">Previous version</a></span> ${action('dismiss','','Done','Done','primary')}</div>
+    <div class="credit"><span>Mr Shiva · <a href="https://decoderx.pages.dev/" target="_blank" rel="noopener noreferrer">Latest version</a></span> ${action('dismiss','','Done','Done','primary')}</div>
   </div>`);
 }
 let section='pins';

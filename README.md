@@ -4,9 +4,15 @@ Static browser workspace for formatting JSON, encoding text, comparing documents
 
 ## Run and verify
 
-Serve the repository root with `python3 -m http.server 8000` and visit [localhost](http://localhost:8000). No package installation or build is needed. Use HTTPS or localhost for the clipboard and Web Crypto APIs.
+Serve the repository root with `python3 -m http.server 8000` and visit [localhost](http://localhost:8000). No packages are needed for local editing. Use HTTPS or localhost for the clipboard and Web Crypto APIs.
 
 Run `node tests/verify.mjs` and `node tests/workspace.mjs` with Node 24. The first suite checks the conversion functions. The second checks the workspace state with lightweight DOM stubs. Use the Cloudflare Pages branch preview to check layout and browser interactions before updating main.
+
+## Publishing
+
+Cloudflare Pages runs `node build.mjs` and publishes only `dist`. Run `node tests/releases.mjs` after building to check the release. The build generates a content-based release ID, an uncached version manifest, and immutable URLs for scripts, styles, fonts and icons. The editor shell is served with no-store. Share [the production site](https://decoderx.pages.dev/) to follow main. A deployment-specific preview URL stays on its own snapshot.
+
+Visible tabs check for a release every two minutes and when users return. An idle tab can reload after 16 seconds. If the editor has focus, a dialog is open, or data may be lost, the update waits. Reload now asks for confirmation before discarding session-only data. Older pages without this check need a normal navigation to the production URL.
 
 ## Editor
 

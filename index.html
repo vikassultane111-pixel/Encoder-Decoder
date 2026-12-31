@@ -26,6 +26,10 @@
       <div id="workspace"></div>
     </main>
   </div>
+  <div id="updateNotice" role="status" hidden>
+    <span>New version available</span>
+    <button type="button" id="updateReload">Reload now</button>
+  </div>
   <dialog id="modal" aria-labelledby="modal-name"></dialog>
   <input type="file" id="openFile" hidden accept=".txt,.md,.json,.csv,.log,.xml,.html,.yaml,.yml,.tsv,.js,.css">
   <div id="toast" hidden role="status" aria-live="polite"></div>
@@ -43,6 +47,7 @@
   <script src="scripts/workspace-actions.js"></script>
   <script src="scripts/my-ip.js"></script>
   <script src="scripts/app.js"></script>
+  <script src="scripts/updates.js"></script>
 </body>
 </html>
 
