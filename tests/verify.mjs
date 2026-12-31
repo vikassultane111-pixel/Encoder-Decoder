@@ -50,6 +50,11 @@ await check('Escaped editor values',()=>{
   assert.ok(!highlight('{"item":"<example>"}').includes('<example>'));
   assert.ok(!linesHTML('<example>').includes('<example>'));
 });
+await check('JSON syntax highlighting',()=>{
+  const html=highlight('{"label" : "true", "count":-4.2e+3, "saved":true}');
+  const classes=Array.from(html.matchAll(/class="(\w+)"/g),match=>match[1]);
+  assert.deepEqual(classes,['punct','key','punct','str','punct','key','punct','num','punct','key','punct','bool','punct']);
+});
 await check('Invalid input',async()=>{
   for(const t of ['base64','hex','json','binary','cidr','csv','uuid','passgen'])await assert.rejects(convert(t,'@',1));
 });

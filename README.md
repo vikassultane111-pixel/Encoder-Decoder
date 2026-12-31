@@ -12,6 +12,7 @@ Run `node tests/verify.mjs` and `node tests/workspace.mjs` with Node 24. The fir
 
 - Open the tool picker with Ctrl or Command + K. Pick a category in the sidebar to filter it. Click the DecoderX logo to collapse or expand the sidebar.
 - Use Alt + B to beautify JSON, Alt + M to minify it, Alt + S to swap panels and Alt + N for a blank tab. Double-click the current tab to rename it.
+- The editor uses JetBrains Mono and defaults to four spaces per indentation level. Settings lets you adjust the font size and choose two spaces, four spaces or tabs. Animations follow the reduced motion preference on your device.
 - The JSON formatter reformats the original tokens to preserve key order, duplicate keys, escapes and number precision. The middle buttons apply to output in the JSON formatter. In other tools, the tooltip indicates when formatting applies to input.
 - Paste replaces an untouched example. Import accepts UTF-8 text files up to 5 MiB and opens a separate tab if the current input has been edited. Large documents may display without line numbers and highlighting.
 - Editor preferences are stored locally. New drafts default to memory only. Remember drafts is optional and uses local storage on this origin. Avoid enabling this on shared devices or when processing sensitive text. The settings dialog offers a one-way import when compatible previous workspace data is present. It leaves the original data untouched.
