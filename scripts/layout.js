@@ -6,7 +6,7 @@ function drawTop(){
   const rows=(list,act,pick)=>Object.entries(list).map(([key,[label,ico]])=>
     `<button data-act="${act}" data-val="${key}" aria-label="${esc(label)}" title="${esc(label)}" ${key===pick?'aria-current="page"':''}>${icon(ico,20)}<span>${esc(label)}</span></button>`).join('');
   $('sidebar').innerHTML=`
-    <button class="brand" data-act="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar">${icon('logo',33)}<span>DecoderX Pro</span></button>
+    <button class="brand" data-act="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar">${icon('logo',33)}<span>DecoderX <b>Pro</b></span></button>
     <div class="navscroll">
       <nav aria-label="Workspace"><h2>Workspace</h2>${rows({editor:['Editor','code'],...workTools},'workspace',selected)}</nav>
       <nav aria-label="Categories"><h2>Categories</h2>${rows(groups,'category',special?'':t.group)}</nav>
@@ -32,7 +32,7 @@ function renderTabs(){
   const bar=$('tabs');
   bar.innerHTML=tabs.map((tab,i)=>`
     <div class="worktab ${i===active?'active':''}">
-      <button data-act="tab" data-val="${i}" aria-pressed="${i===active}" title="${esc(tab.name)} · Double-click to rename"><span>${esc(tab.name)}</span></button>
+      <button data-act="tab" data-val="${i}" aria-pressed="${i===active}" title="${esc(tab.name)} · Double-click to rename">${icon('documentCode',14)}<span>${esc(tab.name)}</span></button>
       ${action('remove','x','','Close '+tab.name,'',i,16)}
     </div>`).join('')+action('new','plus','New tab','New tab','','',19);
   bar.querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});

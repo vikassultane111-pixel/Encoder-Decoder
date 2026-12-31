@@ -33,7 +33,7 @@ function applyPrefs(){
   root.dataset.theme=prefs.theme;
   root.classList.toggle('nowrap',!prefs.wrap);
   root.classList.toggle('unnumbered',!prefs.nums);
-  root.style.setProperty('--editor-size',prefs.font==='auto'?'var(--default-code-size, 15px)':prefs.font+'px');
+  root.style.setProperty('--editor-size',prefs.font==='auto'?'var(--default-code-size, 13px)':prefs.font+'px');
 }
 const media=matchMedia('(max-width: 970px)');
 function toggleSidebar(open){
@@ -98,7 +98,7 @@ function shortcuts(){
   const pairs=[['Open all tools','Ctrl K'],['Run conversion','Ctrl Enter'],['Beautify JSON','Alt B'],['Minify JSON','Alt M'],['Swap panels','Alt S'],['New workspace','Alt N'],['Exit expanded view or dialog','Esc']];
   dialog('Keyboard shortcuts',`<div class="settings">${pairs.map(([what,keys])=>`<label>${what}<kbd>${keys}</kbd></label>`).join('')}<p>On macOS, use Command in place of Ctrl.</p></div>`);
 }
-async function copyText(value){
+async function copyText(value,button){
   if(!value)return notify('Nothing to copy yet');
   try{await navigator.clipboard.writeText(value);}
   catch{
@@ -108,6 +108,15 @@ async function copyText(value){
     try{ok=document.execCommand('copy');}catch{}
     field.remove();
     if(!ok)return notify('Select the text and use Ctrl+C');
+  }
+  if(button?.isConnected&&button.classList.contains('pane-action')){
+    clearTimeout(button.restoreIcon);
+    button.classList.add('did-copy');
+    button.querySelector('svg').outerHTML=icon('check',16);
+    button.restoreIcon=setTimeout(()=>{
+      button.classList.remove('did-copy');
+      button.querySelector('svg').outerHTML=icon('copy',16);
+    },1200);
   }
   notify('Copied to clipboard');
 }
@@ -127,6 +136,7 @@ function swapText(d){
     if(d.tool==='json'||catalog[d.tool].modes===basicModes||['gzip','deflate','aes','defang'].includes(d.tool))d.mode=1-d.mode;
   }
   d.inStyle='';d.output='';d.raw='';d.dirty=true;d.sample=false;showWorkspace();
+  $('rail').querySelector('.swap')?.classList?.add('moving');
 }
 function activate(i){
   active=i;zoom='';
@@ -210,7 +220,7 @@ async function handle(act,v,button){
     }
     case 'swap':return swapText(d);
     case 'expand':zoom=zoom?'':v;return showWorkspace();
-    case 'copy':return copyText(v==='in'?d.input:d.tool==='diff'?d.second:d.output);
+    case 'copy':return copyText(v==='in'?d.input:d.tool==='diff'?d.second:d.output,button);
     case 'value':return copyText(v);
     case 'paste':{
       if(zoom==='out'){zoom='';showWorkspace();}

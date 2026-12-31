@@ -1,21 +1,26 @@
-@font-face{font-family:Inter;src:url('../fonts/Inter_400Regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Inter;src:url('../fonts/Inter_700Bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:'DM Mono';src:url('../fonts/DMMono_400Regular.woff') format('woff');font-display:swap}
+@font-face {
+  font-family:Inter; src:url('../fonts/Inter-Variable.woff') format('woff');
+  font-weight:400 700; font-style:normal; font-display:swap;
+}
+@font-face {
+  font-family:'JetBrains Mono'; src:url('../fonts/JetBrainsMono-Regular.woff') format('woff');
+  font-weight:400; font-style:normal; font-display:swap;
+}
 :root{
   color-scheme:light;
   --bg:#f3f5f8; --paper:#fff; --soft:#f5f7fa; --tray:#e6ebf1;
-  --ink:#161d27; --text:#344051; --muted:#596779; --hint:#748094;
-  --edge:#dce1e8; --divider:#e6eaf0; --accent:#1268c9; --strong:#1375db;
-  --tint:#eaf4ff; --on:#fff; --selected:#fff;
+  --ink:#1e293b; --text:#334155; --muted:#526176; --hint:#718197;
+  --edge:#dce1e8; --divider:#e6eaf0; --accent:#1d59cf; --strong:#2563eb;
+  --tint:#ecf3ff; --on:#fff; --selected:#fff;
   --error:#ba3642; --error-bg:#fff6f6; --error-edge:#f6d7da; --warn:#995811; --success:#128260;
-  --key:#154f92; --str:#99382e; --num:#067365; --bool:#7141af;
+  --key:#005cc5; --str:#22863a; --num:#005cc5; --bool:#d73a49; --punct:#6a737d;
   --shadow:0 1px 3px #162a4612,0 1px 2px #162a4608;
   --sans:Inter,system-ui,sans-serif;
-  --mono:"DM Mono",Consolas,ui-monospace,monospace;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
   /* UI scale stays stable across wide monitors and high-DPI laptops. */
   --nav:228px; --side-bg:#1b2027; --row:39px; --control:34px;
-  --gutter:20px; --pad:18px; --ui:14px; --editor-size:15px;
-  --editor-leading:1.6;
+  --gutter:20px; --pad:18px; --ui:13px; --editor-size:13px;
+  --editor-leading:1.5;
 }
 :root[data-theme=dark]{
   color-scheme:dark;
@@ -24,17 +29,17 @@
   --edge:#303946; --divider:#29323e; --accent:#88bdff; --strong:#196bc9;
   --tint:#1a304c; --selected:#2a394d; --side-bg:#10141a;
   --error:#ffa4aa; --error-bg:#2b1f25; --error-edge:#54333d; --warn:#ffd28a; --success:#61d4b1;
-  --key:#8fc9ff; --str:#ffc5a5; --num:#76ddc7; --bool:#d6b3ff;
+  --key:#79c0ff; --str:#7ee787; --num:#79c0ff; --bool:#ff7b72; --punct:#9eaab9;
   --shadow:0 1px 5px #050b1633;
 }
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
-html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font:var(--ui)/1.45 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow:hidden}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font:var(--ui)/1.45 var(--sans);letter-spacing:0;-webkit-font-smoothing:antialiased;overflow:hidden}
 h1,h2,h3,p,pre{margin:0}
 svg{display:block;flex-shrink:0}
 code,kbd,pre{font-family:var(--mono)}
 ::selection{background:#6c98ff59}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-button{cursor:pointer;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;white-space:nowrap;transition:background-color .14s,color .14s,box-shadow .14s;user-select:none}
+button{font-weight:500;cursor:pointer;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;white-space:nowrap;transition:background-color .14s,color .14s,box-shadow .14s;user-select:none}
 button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:active{transform:translateY(1px)}
 button svg{pointer-events:none}

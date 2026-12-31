@@ -2,9 +2,9 @@
  :root{--nav:240px;--gutter:22px}
 }
 @media(max-width:1150px){
- :root{--nav:208px;--gutter:16px;--default-code-size:14px}
+ :root{--nav:208px;--gutter:16px;--default-code-size:13px}
  #sidebar button{gap:10px;padding-inline:10px}
- .operation button{padding:0 8px;font-size:12px}
+ .operation button{padding:0 8px;font-size:11px}
  #topbar:has(.operation) .crumb,#topbar:has(.operation) .slash{display:none}
  #tabs{gap:6px}
 }
@@ -27,14 +27,14 @@
 }
 @container panel (max-width:430px){
  .panelhead{padding-inline:14px 9px}
- .panelhead .btn{font-size:13px}
+ .panelhead .btn{font-size:12px}
  .panel .code{--indent:46px}
  .panel-foot{padding-inline:14px}
 }
 @container panel (max-width:330px){
  .panelhead .pane-action span,.panel-foot .wrap-toggle span{display:none}
  .panelhead{padding-inline:12px 6px}
- .panelhead strong{font-size:14px}
+ .panelhead strong{font-size:11px}
  .panel-foot{gap:4px;font-size:11px}
 }
 @media(max-width:730px){
@@ -42,7 +42,7 @@
  #app{padding-bottom:env(safe-area-inset-bottom)}
  #topbar{gap:6px;min-height:50px;height:auto;padding:6px 9px;flex-wrap:wrap}
  .chooser{flex:1;gap:6px}
- .toolbtn{gap:5px;font-size:14px}
+ .toolbtn{gap:5px;font-size:13px}
  .operation{order:3;flex:1 1 100%;padding:2px}
  .operation button{flex:1}
  .app-actions{gap:3px}

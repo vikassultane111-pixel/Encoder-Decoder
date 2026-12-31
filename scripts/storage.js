@@ -1,7 +1,7 @@
 'use strict';
 
 // Only persist explicitly selected settings. Do not serialize results or key fields.
-const prefs={theme:'light',indent:2,wrap:true,auto:true,font:'auto',nums:true,pins:[...defaultPins],remember:false};
+const prefs={theme:'light',indent:4,wrap:true,auto:true,font:'auto',nums:true,pins:[...defaultPins],remember:false};
 const settingsKey='dx_editor_prefs',draftsKey='dx_editor_tabs';
 function saved(key){
   try{return JSON.parse(localStorage.getItem(key));}catch{return null;}

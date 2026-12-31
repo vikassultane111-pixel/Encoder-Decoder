@@ -88,3 +88,8 @@ Object.assign(paths, {
   right:'M4 12h16m-6-6 6 6-6 6',
   raw:'M8 5H4v14h4 M16 5h4v14h-4 M9 12h.1 M12 12h.1 M15 12h.1'
 });
+
+Object.assign(paths,{
+  wand:'M3 21l-1-1 12-12 2 2-12 12z M11 11l2 2 M6 2v5M3.5 4.5h5M19 2v4M17 4h4M19 13v6M16 16h6',
+  documentCode:'M14 2H6q-2 0-2 2v16q0 2 2 2h12q2 0 2-2V8z M14 2v6h6 M10 12l-2.5 2.5L10 17m4-5 2.5 2.5L14 17'
+});

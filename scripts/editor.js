@@ -7,10 +7,10 @@ const hasJson=s=>{
   try{JSON.parse(s);return true;}catch{return false;}
 };
 function highlight(text){
-  const token=/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:e[-+]?\d+)?|true|false|null/gi;
+  const token=/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:e[-+]?\d+)?|true|false|null|[{}\[\],:]/gi;
   let html='',pos=0;
   for(const m of text.matchAll(token)){
-    const val=m[0],kind=val.startsWith('"')?(/^\s*:/.test(text.slice(m.index+val.length,m.index+val.length+128))?'key':'str'):/^[\d-]/.test(val)?'num':'bool';
+    const val=m[0],kind=val.startsWith('"')?(/^\s*:/.test(text.slice(m.index+val.length,m.index+val.length+128))?'key':'str'):/^[\d-]/.test(val)?'num':/^[a-z]/i.test(val)?'bool':'punct';
     html+=esc(text.slice(pos,m.index))+`<span class="${kind}">${esc(val)}</span>`;
     pos=m.index+val.length;
   }
@@ -23,20 +23,40 @@ function linesHTML(text,json=false,diffs=null){
   if(text.length>220000||text.split('\n',5001).length>5000)return esc(text);
   return text.split('\n').map((s,i)=>`<div class="line${diffs?.has(i)?' changed':''}" data-num="${i+1}">${s?(json?highlight(s):esc(s)):'\u200b'}</div>`).join('');
 }
+// Highlight the logical line even when it wraps across several visual rows.
+function markCaret(field,mirror){
+  if(!mirror||mirror.hidden||document.activeElement!==field)return;
+  const pos=field.selectionStart;
+  let row=0;
+  const text=field.value;
+  for(let i=0;i<pos;i++)if(text.charCodeAt(i)===10)row++;
+  const line=mirror.children[row];
+  if(!line||line===field.caretLine)return;
+  field.caretLine?.classList.remove('caret-row');
+  line.classList.add('caret-row');
+  field.caretLine=line;
+}
 function alignLines(id,diffs){
   const field=$(id),mirror=$(id+'-mirror');
   if(!field||!mirror)return;
   const heavy=field.value.length>220000||field.value.split('\n',5001).length>5000;
-  mirror.hidden=heavy;if(heavy)field.classList.remove('segmented');
+  mirror.hidden=heavy;
+  if(heavy){
+    field.classList.remove('segmented');
+    field.caretLine=null;
+    if(id==='input'&&$('jsonLabel'))$('jsonLabel').hidden=true;
+  }
   if(!heavy){
     const jwt=current().tool==='jwt'&&/^[\w-]+\.[\w-]+\.[\w-]*$/.test(field.value)&&field.value.length<8000;
     const json=!diffs&&isJsonDocument(field.value);
+    if(id==='input'&&$('jsonLabel'))$('jsonLabel').hidden=!json;
     mirror.classList.toggle('syntax',json);
     field.classList.toggle('segmented',jwt||json);
     mirror.innerHTML=jwt?'<div class="line" data-num="1">'+field.value.split('.').map((part,i)=>'<span class="'+['key','str','bool'][i]+'">'+esc(part)+'</span>').join('<span class="period">.</span>')+'</div>':linesHTML(field.value,json,diffs);
     mirror.style.left=(jwt||json)?(-field.scrollLeft)+'px':'0';
     mirror.style.transform=`translateY(-${field.scrollTop}px)`;
     mirror.style.width=field.clientWidth+'px';
+    markCaret(field,mirror);
   }
 }
 function bindField(id,prop){
@@ -44,6 +64,10 @@ function bindField(id,prop){
   if(!field)return;
   const d=current();
   field.value=d[prop];
+  const mirror=$(id+'-mirror');
+  if(mirror){
+    field.onfocus=field.onselectionchange=()=>markCaret(field,mirror);
+  }
   // A native paste replaces the untouched example in a single undoable edit.
   field.onpaste=()=>{
     if(d.sample&&field.selectionStart===field.selectionEnd)field.select();
@@ -74,8 +98,9 @@ function panel(side){
   const stats=!jwt&&!time?`<span class="counts" id="${side}Count"></span>`:'';
   const wrap=first&&!jwt&&!time?`<button class="wrap-toggle" data-act="wrap" aria-pressed="${prefs.wrap}" title="Toggle word wrap">${icon('wrap',15)}<span>Wrap</span></button>`:'';
   const feedback=first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>';
+  const typeTag=first&&!time&&!jwt&&!diff?`<span id="jsonLabel" class="type-tag" hidden>${icon('wand',12)}JSON Data</span>`:'';
   return `<section id="${side}Panel" class="panel">
-    <div class="panelhead"><strong>${label}</strong>
+    <div class="panelhead"><strong>${label}</strong>${typeTag}
     <div class="spacer"></div>${mainAction}${back}</div>
     ${body}
     <footer class="panel-foot">${stats}${feedback}${wrap}</footer>
