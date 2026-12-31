@@ -1,16 +1,16 @@
-dialog{width:min(490px,94vw);max-height:92dvh;max-width:none;outline:none;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:23px 25px;box-shadow:0 40px 90px #051d3033,0 8px 24px #051d3014;overflow:auto}
+dialog{width:min(490px,94vw);max-height:92dvh;max-width:none;outline:none;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:13px;padding:22px 24px;box-shadow:0 40px 90px #051d3033,0 8px 24px #051d3014;overflow:auto}
 dialog[open]{display:flex;flex-direction:column;gap:18px}
 dialog::backdrop{background:#09192966;backdrop-filter:blur(4px)}
 .dialoghead,.credit,.libraryfoot,.find,.toolrow,.settings label,.claim,.timeitem,.dateactions,.parameters label{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dialoghead{flex:none}
-.dialoghead h2{font-size:21px;letter-spacing:-.04em}
+.dialoghead h2{font-size:18px;letter-spacing:-.028em}
 .dialoghead .btn{height:30px;width:30px;margin-right:-4px}
 .find{height:45px;flex:none;border-radius:9px;border:1px solid var(--edge);padding:0 12px;color:var(--muted);background:var(--soft)}
 .find:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
 .find input{background:none;outline:none;padding:0;flex:1;color:var(--ink);border:none}
 .settings,.recent,.timeform,.parameters,.inspection,.json-block,.timegrid{display:flex;flex-direction:column;gap:15px}
 .settings{gap:18px}
-.settings .modes .btn{min-width:58px;font-size:12px}
+.settings .modes .btn{min-width:36px;padding:0 10px;font-size:12px}
 .settings p,.recent p,.parameters p,.timeform p{font-size:13px;color:var(--muted);line-height:1.65}
 .settings .credit{padding-top:16px;border-top:1px solid var(--edge);color:var(--muted);font-size:12px}
 .parameters{padding:20px;border-top:1px solid var(--divider);background:var(--soft);font-size:13px;overflow:auto;max-height:56%;gap:11px}
@@ -40,12 +40,12 @@ dialog::backdrop{background:#09192966;backdrop-filter:blur(4px)}
 .timeitem:first-child{background:var(--tint);border-radius:10px;border:none;padding:19px 13px;margin-bottom:7px;color:var(--accent)}
 .timeitem:last-child{border:none}
 .timeitem span{color:var(--muted);font-size:12px}
-.timeitem code{display:block;font-size:clamp(14px,1.3vw,19px);margin-top:5px;overflow-wrap:anywhere}
+.timeitem code{display:block;font-size:15px;margin-top:5px;overflow-wrap:anywhere}
 .timeitem:first-child span{color:var(--accent)}
 .timeitem .btn{color:inherit}
 
 dialog.large{width:min(638px,94vw);padding:22px 23px 18px;gap:15px}
-dialog.large::backdrop,dialog::backdrop{background:#0509147a;backdrop-filter:blur(6px)}
+dialog.large::backdrop,dialog::backdrop{background:#0509147a;backdrop-filter:blur(3px)}
 .picker-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:15px;min-height:0}
 #categories{display:flex;flex-direction:column;border-right:1px solid var(--divider);gap:3px;padding-right:13px;overflow:auto}
 #categories button{flex:none;justify-content:flex-start;gap:10px;height:35px;border-radius:7px;color:var(--muted);font-size:13px;padding:0 10px}

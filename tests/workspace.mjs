@@ -11,7 +11,7 @@ const divs={},fake=(id)=>divs[id]??={
 };
 const document={body:{append(){}},documentElement:fake('root'),addEventListener(){}, fonts:{ready:Promise.resolve()},getElementById(id){if(['parameter','verifyKey','zone','units','second'].includes(id))return null;return fake(id)}};
 const win={addEventListener(){}},storage=new Map(),localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
-const init=()=>new Function('document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable};')(document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
+const init=()=>new Function('document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable,jsonIssue,textCount};')(document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
 const {current,handle,chooseTool,tabs,setInput,runNow,saveSession,prefs,applySetting,formatJSON}=init();
 const step=()=>new Promise(res=>setImmediate(res));
 await step();
@@ -50,3 +50,17 @@ fresh.restoreLegacy();await step();
 assert.equal(fresh.current().input,'{"x":10}');
 assert.equal(storage.get('dx_workspaces_v3'),old);
 console.log('Previous workspace import passed.');
+
+assert.equal(fresh.textCount('one\n🙂'),'2 lines · 5 chars');
+fresh.setInput('aaaaaa');await fresh.runNow();
+assert.match(fake('output').innerHTML,/Invalid JSON/);
+assert.match(fake('output').innerHTML,/Line 1, column 1/);
+assert.doesNotMatch(fake('output').innerHTML,/aaaaaa/);
+assert.equal(fake('status').hidden,true);
+fresh.setInput('{\n  "a": 1,\n}');await fresh.runNow();
+assert.match(fake('output').innerHTML,/trailing comma/);
+assert.match(fake('output').innerHTML,/Line 2, column 9/);
+fresh.setInput('{"a": 1}');await fresh.runNow();
+assert.match(fake('status').innerHTML,/Valid JSON/);
+assert.equal(fake('status').hidden,false);
+console.log('Editor feedback and line positions passed.');

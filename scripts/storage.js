@@ -11,7 +11,7 @@ if(stored){
   for(const name of ['wrap','nums','auto','remember'])if(typeof stored[name]==='boolean')prefs[name]=stored[name];
   if(stored.theme==='dark')prefs.theme='dark';
   if(['tab',2,4].includes(stored.indent))prefs.indent=stored.indent;
-  if([14,16,18].includes(stored.font))prefs.font=stored.font;
+  if([13,14,15,16,18].includes(stored.font))prefs.font=stored.font;
   if(Array.isArray(stored.pins))prefs.pins=stored.pins.filter(id=>Object.hasOwn(catalog,id));
 }
 function savePrefs(){

@@ -52,7 +52,7 @@ function bindField(id,prop){
     d[prop]=field.value;
     d.sample=false;d.inStyle='';
     if(d.tool==='diff')showDiff();
-    else{alignLines(id);syncControls();queueRun();}
+    else{alignLines(id);queueRun();}
   };
   field.onscroll=()=>{
     const mirror=$(id+'-mirror');
@@ -71,20 +71,86 @@ function panel(side){
   const back=expanded?action('expand','shrink','','Restore split view','restore',side,16):'';
   const hint=d.tool==='jwt'?'Paste a JWT here…':d.tool==='time'?'Enter Unix time or a date…':diff?'Paste original text…':catalog[d.tool].option==='count'?d.tool==='uuid'?'How many UUIDs? (1–100)':'Length (12–128)':d.tool==='regex'?'Pattern, then --- on its own line, then text…':d.tool==='base64'&&d.mode?'Paste Base64 here…':'Type or paste here…';
   const body=first?(time?timeInput(d):editorMarkup('input',label,hint)+(jwt?jwtControls(d):'')):diff?editorMarkup('second',label,'Paste modified text…'):`<div id="output" class="${jwt||time?'inspector':'code result'}" tabindex="0" role="region" aria-label="${label}"></div>`;
+  const stats=!jwt&&!time?`<span class="counts" id="${side}Count"></span>`:'';
+  const wrap=first&&!jwt&&!time?`<button class="wrap-toggle" data-act="wrap" aria-pressed="${prefs.wrap}" title="Toggle word wrap">${icon('wrap',15)}<span>Wrap</span></button>`:'';
+  const feedback=first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>';
   return `<section id="${side}Panel" class="panel">
     <div class="panelhead"><strong>${label}</strong>
     <div class="spacer"></div>${mainAction}${back}</div>
     ${body}
-    ${first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>'}
+    <footer class="panel-foot">${stats}${feedback}${wrap}</footer>
   </section>`;
 }
+// Browser error messages vary and can echo the entire submitted value.
+// Keep the message short and only show a location if we know the position.
+function jsonIssue(source,message){
+  let offset;
+  let hint='Check the quotes, commas and brackets in your JSON.';
+  const start=source.search(/\S/);
+  const location=message.match(/(?:at position|at character) (\d+)/i);
+  const pair=message.match(/line (\d+) column (\d+)/i);
+  if(location)offset=Number(location[1]);
+  else if(pair){
+    const lines=source.split('\n');
+    const row=Number(pair[1])-1;
+    if(row>=0&&row<lines.length)offset=lines.slice(0,row).reduce((n,s)=>n+s.length+1,0)+Number(pair[2])-1;
+  }
+  if(start<0){
+    hint='Enter a JSON value to format.';
+  }else if(!/["{\[\d-]/.test(source[start])&&!/^(true|false|null)\b/.test(source.slice(start))){
+    hint='Wrap plain text in double quotes, or paste a JSON object or array.';
+    offset=start;
+  }else if(/unterminated string/i.test(message)){
+    hint='Add a closing double quote to the string.';
+  }else if(/unexpected end|end of data/i.test(message)){
+    hint='The JSON ends early. Check for a missing value, quote or closing bracket.';
+    offset=source.length;
+  }else if(offset!=null&&/[}\]]/.test(source[offset])&&/,\s*$/.test(source.slice(0,offset))){
+    hint='Remove the trailing comma before the closing bracket or brace.';
+    offset=source.lastIndexOf(',',offset);
+  }else if(/property name|double-quoted/i.test(message)){
+    hint='Enclose each property name in double quotes.';
+  }else if(/expected ':'/i.test(message)){
+    hint='Add a colon between the property name and its value.';
+  }else if(/expected ','/i.test(message)){
+    hint='Separate values with a comma and check the closing bracket or brace.';
+  }else if(/non-whitespace character/i.test(message)){
+    hint='Remove extra text after the first JSON value.';
+  }
+  if(!Number.isInteger(offset)||offset<0||offset>source.length)return {hint};
+  const prefix=source.slice(0,offset);
+  return {hint,offset,line:1+(prefix.match(/\n/g)||[]).length,column:offset-prefix.lastIndexOf('\n')};
+}
+
+function showIssue(output,d){
+  const json=d.tool==='json'&&d.syntaxError;
+  const issue=json?jsonIssue(d.input,d.error):{hint:d.error};
+  const jump=issue.offset==null?'':`<button type="button" data-act="locate" data-val="${issue.offset}" title="Go to input">Line ${issue.line}, column ${issue.column} ${icon('enter',14)}</button>`;
+  output.innerHTML=`<div class="issue" role="alert">${icon('info',17)}<div><b>${json?'Invalid JSON':'Unable to convert'}</b><p>${esc(issue.hint)}</p>${jump}</div></div>`;
+  output.scrollTop=output.scrollLeft=0;
+}
+
+function textCount(text){
+  if(!text)return '';
+  if(text.length>220000)return (utf8Encoder.encode(text).length/1048576).toFixed(2)+' MiB';
+  const lines=1+(text.match(/\n/g)||[]).length;
+  const chars=[...text].length;
+  return lines.toLocaleString()+(lines===1?' line':' lines')+' · '+chars.toLocaleString()+(chars===1?' char':' chars');
+}
+
 function syncControls(){
   const d=current();
   $('example').hidden=Boolean(d.input);
+  const result=d.tool==='diff'?d.second:d.output;
+  if($('inCount'))$('inCount').textContent=textCount(d.input);
+  if($('outCount'))$('outCount').textContent=textCount(result);
+  for(const button of $('outPanel').querySelectorAll('[data-act="download"], [data-act="copy"]')){
+    button.disabled=!result;
+  }
   syncFormats(d);
 }
 function setStatus(text,kind=''){
-  $('status').hidden=current().tool!=='diff'&&kind!=='error'&&text!=='Digest matches'&&text!=='Working…';
+  $('status').hidden=!text||!(current().tool==='diff'||kind==='error'||['Digest matches','Valid JSON','Working…'].includes(text));
   $('status').className=kind;
   $('status').innerHTML=(kind==='ok'?icon('checkCircle',15):kind==='error'?icon('info',15):'')+esc(text);
 }
@@ -101,16 +167,21 @@ function outputView(d){
   if(!output)return;
   const json=d.tool==='json'||hasJson(d.output),tool=catalog[d.tool],special=['jwt','time'].includes(d.tool);
   output.classList.toggle('plain',d.output.length>220000||d.output.split('\n',5001).length>5000);
-  if(d.error||!d.output){
-    output.innerHTML=`<div class="placeholder ${d.error?'error':''}">${d.error?icon('info',19):''}${esc(d.error||(d.waiting?'Run the tool to update the result.':d.input?'No output':'Result will appear here…'))}</div>`;
-    setStatus(d.error?'Check input':d.waiting?'Ready to run':d.input?'Empty result':'Waiting for input',d.error?'error':'');
+  output.classList.toggle('diagnostic',Boolean(d.error));
+  if(d.error){
+    showIssue(output,d);
+    setStatus('');
+  }else if(!d.output){
+    const hint=d.waiting?'Run the tool to update the result.':d.input?'No output':'Result will appear here…';
+    output.innerHTML=`<div class="placeholder">${hint}</div>`;
+    setStatus('');
   }else{
     output.innerHTML=special?d.view:linesHTML(d.output,json);
     if(tool.option==='hash'&&d.key.trim()){
       const match=d.output.toLowerCase()===d.key.trim().toLowerCase();
       setStatus(match?'Digest matches':'Digest mismatch',match?'ok':'error');
     }else if(d.tool==='jwt')setStatus(d.signature,d.signature==='Signature verified'?'ok':'');
-    else setStatus(d.tool==='json'?(d.mode?'Minified':'Beautified'):d.tool==='time'?'Converted':tool.modes===basicModes?(d.mode?'Decoded':'Encoded'):'Complete','ok');
+    else setStatus(d.tool==='json'?'Valid JSON':'','ok');
   }
   syncControls();
 }
@@ -150,14 +221,13 @@ function queueRun(){
   const d=current();
   clearTimeout(runTimer);
   revision++;
-  d.raw='';d.output='';d.error='';d.view='';
+  d.raw='';d.output='';d.error='';d.view='';d.syntaxError=false;
   d.waiting=!prefs.auto&&!['time','jwt'].includes(d.tool);
   d.dirty=!d.waiting;
   if(d.waiting){outputView(d);return;}
   if(!d.input){runNow();return;}
-  const swap=$('rail').querySelector('.swap');
-  if(swap)swap.disabled=true;
-  setStatus('Working…');
+  syncControls();
+  setStatus('');
   runTimer=setTimeout(runNow,d.tool==='aes'?420:115);
 }
 async function runNow(){
@@ -169,10 +239,11 @@ async function runNow(){
     if(d.input.length>5242880)throw Error('Use up to 5 MB of text per input.');
     const result=!d.input?{output:''}:d.tool==='jwt'?await jwtView(d):d.tool==='time'?timeView(d):{output:await transform(d)};
     if(stamp!==revision||d!==current())return;
+    d.syntaxError=false;
     updateDisplayedResult(d,result);
   }catch(e){
     if(stamp!==revision||d!==current())return;
-    Object.assign(d,{raw:'',output:'',view:'',dirty:false,error:e.name==='InvalidCharacterError'?'Invalid Base64. Check the characters and padding.':e.message||'Check the value and try again.'});
+    Object.assign(d,{raw:'',output:'',view:'',dirty:false,syntaxError:e instanceof SyntaxError,error:e.name==='InvalidCharacterError'?'Invalid Base64. Check the characters and padding.':e.message||'Check the value and try again.'});
   }
   outputView(d);
 }

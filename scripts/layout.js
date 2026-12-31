@@ -23,7 +23,7 @@ function drawTop(){
     </div>${mode}
     <div class="app-actions">
       ${manual?action('run','bolt',t.option==='count'?'Generate':'Run','Run tool','primary'):''}
-      ${action('import','', 'Import','Import text file','outline')}
+      ${action('import','upload', 'Import','Import text file','outline')}
       ${action('more','more','','More actions','ghost','',22)}
     </div>`;
   document.title=t.name+' · DecoderX Pro';
@@ -78,7 +78,7 @@ function statistics(){
 function settings(){
   dialog('Editor settings',`<div class="settings">
     <label>Appearance ${switcher('theme',[['light','Light'],['dark','Dark']])}</label>
-    <label>Text size ${switcher('font',[['auto','Auto'],['14','14 px'],['16','16 px'],['18','18 px']])}</label>
+    <label>Code size (px) ${switcher('font',[['auto','Auto'],['13','13'],['14','14'],['15','15'],['16','16'],['18','18']])}</label>
     <label>JSON indent ${switcher('indent',[['2','2 spaces'],['4','4 spaces'],['tab','Tabs']])}</label>
     <label>Line numbers ${switcher('nums',[['true','Show'],['false','Hide']])}</label>
     <label>Word wrap ${switcher('wrap',[['true','On'],['false','Off']])}</label>
