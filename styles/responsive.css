@@ -1,0 +1,98 @@
+@media(max-height:810px) and (min-width:731px){
+ :root{--row:clamp(33px,5vh,41px)}
+ #sidebar nav,.sidefooter{padding-block:1.8vh}
+ #sidebar h2{margin-bottom:.5em}
+ #sidebar .brand{height:8.7vh}
+}
+@media(max-width:970px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ #sidebar{position:fixed;inset:0 auto 0 0;z-index:6;width:246px;visibility:hidden;font-size:16px}
+ .drawer #sidebar{visibility:visible}
+ .drawer #scrim{display:block;position:fixed;inset:0;background:#0c131952;z-index:5}
+ #topbar .burger{display:flex;height:36px;width:36px}
+ #topbar{padding:0 12px;gap:8px}
+}
+@media(max-width:1150px){
+ .operation button{padding:0 8px;font-size:12px}
+ #topbar:has(.operation) .crumb,#topbar:has(.operation) .slash{display:none}
+ #tabs{gap:6px}
+}
+@container panel (max-width:400px){
+ .panelhead{gap:3px}
+ .panelhead strong{font-size:16px}
+ .panelhead .btn{font-size:14px}
+ .panelhead .btn svg{width:18px;height:18px}
+}
+@container panel (max-width:320px){
+ .panelhead .pane-action span{display:none}
+ .panelhead{padding-inline:8px}
+ .panelhead strong{font-size:14px}
+}
+@media(max-width:730px){
+ :root{--gutter:11px;--pad:14px;--control:36px}
+ #topbar{gap:6px;min-height:52px;height:auto;padding:7px 9px;flex-wrap:wrap}
+ .chooser{flex:1;gap:6px}
+ .toolbtn{gap:5px}
+ .operation{order:3;flex:1 1 100%;padding:2px}
+ .operation button{flex:1}
+ .app-actions{gap:3px}
+ .app-actions .btn.outline{padding:0 11px;min-height:32px}
+ .app-actions .primary{height:32px}
+ #tabs{height:41px}
+ #workspace{padding:4px var(--gutter) max(6px,env(safe-area-inset-bottom))}
+ .panels{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+ .panelhead{height:45px;padding:0 4px!important}
+ .panelhead strong{font-size:16px}
+ .rail{flex-direction:row;gap:16px;border-inline:0;border-block:1px solid var(--edge);padding:7px 0}
+ .rail.empty{border:0;border-top:1px solid var(--edge)}
+ .rail .swap svg{transform:rotate(90deg)}
+ .rail button:after{top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%)}
+ .panels .panel .code{--indent:45px;--y:10px;font-size:calc(var(--editor-size) - 1px)}
+ .panels .line:before{width:calc(var(--indent) - 1.4em)}
+ .field{font-size:12px;margin:4px 0}
+ .field input{height:32px}
+ .parameters{flex-flow:row wrap;gap:6px;padding:10px 14px;max-height:48%}
+ .parameters label{flex:1;min-width:120px;display:grid;gap:4px;font-size:11px}
+ .parameters input,.parameters select{width:100%;height:31px;padding:0 7px}
+ .parameters p{font-size:11px}
+ .timeform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;padding:13px}
+ .timeform label:first-child,.timeform .dateactions,.timeform p{grid-column:1/-1}
+ .timeform select{width:100%;font-size:13px;padding:0 6px}
+ .timeform input,.timeform select{height:35px}
+ .timeform .dateactions{margin-top:0}
+ .timeform label:not(.pick){gap:4px}
+ .timeform .dateactions>*{height:32px}
+ .timeitem{padding:10px 7px}
+ .timeitem:first-child{padding:11px}
+}
+@media(max-width:600px){
+ .crumb,.slash{display:none}
+ .app-actions .primary svg{display:none}
+ dialog,dialog.large{padding:17px;gap:12px}
+ dialog.more-menu{padding:7px}
+ .picker-body{display:flex;flex-direction:column;gap:9px}
+ #categories{padding:0;border:0;overflow:visible}
+ #categories button{display:none}
+ #groupPicker{display:block;width:100%;font-size:13px}
+ #library{height:min(50vh,422px)}
+ .toolname{font-size:13px}
+ .pin{opacity:1}
+ .settings label{font-size:13px;flex-wrap:wrap}
+ .settings .modes .btn{min-width:40px;padding:0 6px;font-size:11.5px;height:30px}
+ .settings{gap:14px}
+ .dialoghead h2{font-size:18px}
+ .claim{font-size:12px;gap:5px}
+ .inspection{gap:8px}
+ .labels span{font-size:11px;padding:4px 7px}
+ .json-block pre{padding:11px}
+}
+@media(max-height:540px){
+ #main{overflow:auto}
+ #workspace{min-height:240px}
+ .panelhead{height:40px}
+}
+@media(max-height:540px) and (max-width:730px){
+ #workspace{min-height:380px}
+ #workspace:has(.zoom-in),#workspace:has(.zoom-out){min-height:210px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
