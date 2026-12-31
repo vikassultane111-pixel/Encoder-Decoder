@@ -194,9 +194,9 @@ textarea.code.segmented::selection { background:#4e98f54a }
   padding:0 var(--gutter); border-top:1px solid var(--divider);
   font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;
 }
-.panel-foot:has(> :only-child[hidden]) { display:none }
+.panel-foot:has(> :only-child[hidden]),.panel-foot .counts:empty { display:none }
 .panel-foot .counts { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
-.panel-foot #status,.panel-foot .wrap-toggle { display:inline-flex; align-items:center; gap:6px; flex:none }
+.panel-foot #status,.panel-foot .wrap-toggle { margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex:none }
 #status.ok { color:var(--success) }
 #example,.wrap-toggle { color:var(--muted); height:100% }
 #example,.wrap-toggle:hover { color:var(--accent) }

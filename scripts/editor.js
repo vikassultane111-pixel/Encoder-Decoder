@@ -118,8 +118,12 @@ function jsonIssue(source,message){
     hint='Remove extra text after the first JSON value.';
   }
   if(!Number.isInteger(offset)||offset<0||offset>source.length)return {hint};
-  const prefix=source.slice(0,offset);
-  return {hint,offset,line:1+(prefix.match(/\n/g)||[]).length,column:offset-prefix.lastIndexOf('\n')};
+  let line=1,column=1;
+  for(let i=0;i<offset;i++){
+    if(source[i]==='\n'){line++;column=1;}
+    else column++;
+  }
+  return {hint,offset,line,column};
 }
 
 function showIssue(output,d){
