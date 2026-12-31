@@ -10,13 +10,17 @@ Run `node tests/verify.mjs` and `node tests/workspace.mjs` with Node 24. The fir
 
 ## Editor
 
-- Open the tool picker with Ctrl or Command + K. Pick a category in the sidebar to filter it. Click the DecoderX logo to collapse or expand the sidebar.
+- Main Payload is permanent. New workspaces start in Base64 Decode. Closing a populated secondary tab asks for confirmation. Clear all tabs resets the current workspace and keeps preferences.
+- Open the tool picker with Ctrl or Command + K. Pick a category in the sidebar to filter it. Select the DecoderX name to collapse the sidebar and use the panel icon to expand it.
 - Use Alt + B to beautify JSON, Alt + M to minify it, Alt + S to swap panels and Alt + N for a blank tab. Double-click the current tab to rename it.
 - The editor uses JetBrains Mono and defaults to four spaces per indentation level. Settings lets you adjust the font size and choose two spaces, four spaces or tabs. Animations follow the reduced motion preference on your device.
 - The JSON formatter reformats the original tokens to preserve key order, duplicate keys, escapes and number precision. The middle buttons apply to output in the JSON formatter. In other tools, the tooltip indicates when formatting applies to input.
 - Paste replaces an untouched example. Import accepts UTF-8 text files up to 5 MiB and opens a separate tab if the current input has been edited. Large documents may display without line numbers and highlighting.
-- Editor preferences are stored locally. New drafts default to memory only. Remember drafts is optional and uses local storage on this origin. Avoid enabling this on shared devices or when processing sensitive text. The settings dialog offers a one-way import when compatible previous workspace data is present. It leaves the original data untouched.
-- The cURL view summarizes text locally and never executes commands. The Diff view compares matching line positions. For workflows such as QR export, Settings includes a link to the previous release, which runs on its own origin.
+- Draft autosave is on by default. A saved preference to turn it off is respected. Input, selected tools, tab names, active tab and modes are saved in local storage. Results are recomputed on reload. Examples, key fields, JWT, cURL, AES, HMAC and password tool drafts are excluded. Other inputs may contain private information. Turn off Remember drafts in Settings on shared devices.
+- The first launch without a saved session can import compatible v3 workspaces and their theme on the same origin. Older backups are left untouched. Preview and production domains have separate browser storage.
+- The cURL view summarizes text locally and never executes commands. The Diff view compares matching line positions. Select a detected format label to open the matching tool. Chain reuses the output without reversing the mode. The QR button renders locally with Kazuhiko Arase's QR Code Generator under the MIT license in `vendor`.
+- Select Browser activity, or triple-click the shield. Visible pages are counted within this browser using BroadcastChannel. Show IP reads Cloudflare's same-origin trace endpoint on demand. The app neither stores the IP in local storage nor broadcasts it. There is no global visitor list.
+- Feedback opens a WhatsApp draft only after the user fills the form and clicks Open WhatsApp. It does not include editor content.
 
 ## Project structure
 

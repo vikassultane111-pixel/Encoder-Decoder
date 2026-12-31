@@ -211,7 +211,7 @@ async function handle(act,v,button){
     case 'qr':return qrCode();
     case 'chain':return chainOutput();
     case 'suggested':return useSuggestion(v);
-    case 'theme':prefs.theme=prefs.theme==='light'?'dark':'light';savePrefs();applyPrefs();drawTop();return;
+    case 'theme':prefs.theme=prefs.theme==='light'?'dark':'light';savePrefs();applyPrefs();drawTop();paintSaveState();return;
     case 'feedback':return feedback();
     case 'clear':deferSave();zoom='';Object.assign(d,newDraft(d.tool),{mode:d.mode,zone:d.zone,unit:d.unit,indent:d.indent,seen:true});showWorkspace();$('input').focus();return;
     case 'sample':

@@ -66,7 +66,7 @@ function readTab(row){
   if(!Object.hasOwn(catalog,row?.tool))return;
   const tab=makeTab(row.tool);
   if(typeof row.name==='string'&&row.name.trim())tab.name=row.name.trim().slice(0,52);
-  if(Object.hasOwn(catalog,row.editor))tab.editor=row.editor;
+  if(Object.hasOwn(catalog,row.editor)&&!Object.hasOwn(workTools,row.editor))tab.editor=row.editor;
   for(const doc of Array.isArray(row.docs)?row.docs:[]){
     if(!Object.hasOwn(catalog,doc?.tool)||typeof doc.input!=='string'||typeof doc.second!=='string'||memoryOnly(doc))continue;
     const d=tab.drafts[doc.tool]=newDraft(doc.tool);

@@ -78,10 +78,29 @@ function renameTab(){
     dismiss();renderTabs();saveSession();
   };
 }
+function textStats(text){
+  const frequency=new Map();
+  let chars=0,words=0,inWord=false,entropy=0;
+  for(const c of text){
+    chars++;
+    frequency.set(c,(frequency.get(c)||0)+1);
+    const word=!/\s/u.test(c);
+    if(word&&!inWord)words++;
+    inWord=word;
+  }
+  for(const n of frequency.values()){
+    const p=n/chars;
+    entropy-=p*Math.log2(p);
+  }
+  const lines=text?1+(text.match(/\r\n|\r|\n/g)||[]).length:0;
+  return [lines,words,chars,utf8Encoder.encode(text).length,entropy.toFixed(2)];
+}
 function statistics(){
-  const d=current();
-  const row=(label,text)=>`<label>${label} <span>${[text?text.split('\n').length:0,Array.from(text).length,utf8Encoder.encode(text).length].map((n,i)=>n.toLocaleString()+' '+['lines','characters','bytes'][i]).join(' · ')}</span></label>`;
-  dialog('Text statistics',`<div class="settings">${row('Input',d.input)+row('Output',d.tool==='diff'?d.second:d.output)}</div>`);
+  const d=current(),diff=d.tool==='diff';
+  const input=textStats(d.input),output=textStats(diff?d.second:d.output);
+  const rows=['Lines','Words','Characters','UTF-8 bytes','Bits per character'].map((name,i)=>
+    `<tr><th scope="row">${name}</th><td>${input[i].toLocaleString()}</td><td>${output[i].toLocaleString()}</td></tr>`).join('');
+  dialog('Text statistics',`<table class="text-stats"><thead><tr><th>Measure</th><th>${diff?'Original':'Input'}</th><th>${diff?'Modified':'Output'}</th></tr></thead><tbody>${rows}</tbody></table>`);
 }
 function settings(){
   dialog('Editor settings',`<div class="settings">

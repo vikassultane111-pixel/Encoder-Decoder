@@ -11,7 +11,7 @@ const divs={},fake=(id)=>divs[id]??={
 };
 const document={body:{append(){}},documentElement:fake('root'),addEventListener(){}, fonts:{ready:Promise.resolve()},getElementById(id){if(['parameter','verifyKey','zone','units','second'].includes(id))return null;return fake(id)}};
 const win={addEventListener(){}},storage=new Map(),localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
-const init=()=>new Function('document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable,jsonIssue,textCount,flushSession,renderPresence};')(document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
+const init=()=>new Function('document','window','matchMedia','localStorage','requestAnimationFrame',scripts+'\nreturn {handle,chooseTool,runNow,current,tabs,saveSession,prefs,applySetting,setInput,formatJSON,restoreLegacy,legacyAvailable,jsonIssue,textCount,flushSession,renderPresence,textStats};')(document,win,()=>({matches:false,...win}),localStorage,fn=>fn());
 const {current,handle,chooseTool,tabs,setInput,runNow,saveSession,prefs,applySetting,formatJSON}=init();
 const step=()=>new Promise(res=>setImmediate(res));
 await step();
@@ -128,3 +128,8 @@ formatted.applySetting('remember','false');formatted.setInput('unsaved');formatt
 assert.ok(!storage.has('dx_editor_tabs'));
 assert.equal(init().current().input,'');
 console.log('Base64, sticky main tab, autosave, migration, reset, chaining, QR, detection and session-only drafts passed.');
+
+assert.deepEqual(blank.textStats('a a\nb🙂'),[2,3,6,9,'2.25']);
+assert.deepEqual(blank.textStats(''),[0,0,0,0,'0.00']);
+await blank.handle('theme');
+assert.ok(['Session only','Autosave on'].includes(fake('saveState').textContent));
