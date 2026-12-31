@@ -65,7 +65,9 @@ function chooseTool(id){
   if(!d.seen&&!d.input){
     if(!previous.sample&&!special&&!Object.hasOwn(workTools,previous.tool)
        &&previous.input&&!['jwt','aes','passgen','hmac'].includes(previous.tool)&&catalog[id].option!=='count'){
-      d.input=previous.input;d.dirty=true;
+      d.input=previous.input;
+      if(catalog[id].modes===basicModes&&isJsonDocument(d.input))d.mode=0;
+      d.dirty=true;
     }else if(['time','jwt','diff','curl','json','base64','uuid','passgen'].includes(id))sample(d);
   }
   d.seen=true;
@@ -75,7 +77,7 @@ function setInput(value){
   const d=current();
   d.input=value;d.inStyle='';d.sample=false;$('input').value=value;
   if(d.tool==='diff')showDiff();
-  else{alignLines('input');updateStats();queueRun();}
+  else{alignLines('input');syncControls();queueRun();}
 }
 function dismiss(){
   document.body.append($('toast'));$('toast').hidden=true;
@@ -113,7 +115,7 @@ function downloadResult(d){
   const value=d.tool==='diff'?d.second:d.output;
   if(!value)return notify('No output to download');
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'}));
-  a.href=url;a.download='DecoderX-'+d.tool+(hasJson(value)?'.json':d.tool==='jsoncsv'?'.csv':'.txt');
+  a.href=url;a.download='DecoderX-'+d.tool+((d.tool==='json'||isJsonDocument(value))?'.json':d.tool==='jsoncsv'?'.csv':'.txt');
   a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function swapText(d){
@@ -143,6 +145,7 @@ function closeTab(i){
 }
 function removeTab(i){
   if(tabs.length===1){
+    tabCounter=0;
     tabs[0]=makeTab('json');tabs[0].name='Main Payload';
     current().seen=true;activate(0);return;
   }
@@ -170,12 +173,18 @@ async function handle(act,v,button){
     }
     case 'tool':return chooseTool(v);
     case 'settings':toggleSidebar(false);return settings();
+    case 'restore-legacy':return restoreLegacy();
     case 'pref':return applySetting(...v.split('='));
     case 'about':return dialog(catalog[d.tool].name,`<div class="settings"><p>${esc(catalog[d.tool].description)}</p>${action('tools','grid','Browse all tools','Browse all tools','outline')}</div>`);
     case 'shortcuts':return shortcuts();
     case 'dismiss':return dismiss();
     case 'clear':zoom='';Object.assign(d,newDraft(d.tool),{mode:d.mode,zone:d.zone,unit:d.unit,indent:d.indent,seen:true});showWorkspace();$('input').focus();return;
-    case 'sample':sample(d);zoom='';return showWorkspace();
+    case 'sample':
+      if(!d.sample&&(d.input||d.second)){
+        if(tabs.length>=12)return notify('Close a tab to open the sample');
+        newTab();
+      }
+      sample(current());zoom='';return showWorkspace();
     case 'import':$('openFile').click();return;
     case 'format-in':return formatInput(v);
     case 'format-out':return formatOutput(v);
@@ -267,12 +276,23 @@ async function readLocalFile(file){
   if(file.size>5242880)return notify('Choose a text file up to 5 MB');
   try{
     const text=await file.text();
-    if(d===current()){if(zoom==='out'){zoom='';showWorkspace();}setInput(text);notify('File imported');}
+    if(d!==current())return;
+    if(d.input&&!d.sample){
+      if(tabs.length>=12)return notify('Close a tab before importing');
+      newTab();
+      tabs[active].name=file.name.slice(0,52);
+      renderTabs();
+    }
+    if(zoom==='out'){zoom='';showWorkspace();}
+    setInput(text);notify('File imported');
   }catch{notify('File could not be read');}
 }
 window.addEventListener('resize',realign);
 document.fonts.ready.then(realign);
 window.addEventListener('pagehide',saveSession);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&prefs.remember)saveSession();
+});
 restoreSession();
 current().seen=true;
 draw();

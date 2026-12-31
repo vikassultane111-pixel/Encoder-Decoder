@@ -18,10 +18,7 @@ function savePrefs(){
   try{localStorage.setItem(settingsKey,JSON.stringify(prefs));}catch{notify('Settings apply to this session only');}
 }
 function saveSession(){
-  if(!prefs.remember){
-    try{localStorage.removeItem(draftsKey);}catch{}
-    return;
-  }
+  if(!prefs.remember)return;
   const records=tabs.map(({name,tool,editor,drafts})=>{
     const docs=Object.values(drafts)
       .filter(d=>!d.sample&&!['jwt','curl','aes','passgen','hmac'].includes(d.tool))
@@ -34,12 +31,12 @@ function saveSession(){
 function restoreSession(){
   const data=prefs.remember?saved(draftsKey):null;
   if(Array.isArray(data?.records)&&data.records.length){
-    for(const row of data.records){
+    for(const row of data.records.slice(0,12)){
       if(!Object.hasOwn(catalog,row?.tool))continue;
       const tab=makeTab(row.tool);
       if(typeof row.name==='string')tab.name=row.name;
       if(Object.hasOwn(catalog,row.editor))tab.editor=row.editor;
-      for(const doc of row.docs||[]){
+      for(const doc of Array.isArray(row.docs)?row.docs:[]){
         if(!Object.hasOwn(catalog,doc?.tool)||typeof doc.input!=='string'||typeof doc.second!=='string')continue;
         const d=tab.drafts[doc.tool]=newDraft(doc.tool);
         Object.assign(d,{input:doc.input,second:doc.second,dirty:true,seen:true});
@@ -48,15 +45,25 @@ function restoreSession(){
       }
       tabs.push(tab);
     }
-    if(tabs.length){active=tabs[data.active]?data.active:0;return;}
+    if(tabs.length){active=Number.isInteger(data.active)&&tabs[data.active]?data.active:0;return;}
   }
-  // Preserve existing non-empty v3 workspaces without changing their storage.
+  tabs.push(makeTab('json'));
+  sample(current());current().seen=true;
+}
+
+// Read legacy data only on request. Never rewrite the previous app's storage.
+function legacyAvailable(){
+  const old=saved('dx_workspaces_v3');
+  return Array.isArray(old)&&old.some(w=>w?.input);
+}
+function restoreLegacy(){
+  const before=tabs.length;
   const old=saved('dx_workspaces_v3');
   const aliases={epoch:'time',extract_ips:'ips',extract_urls:'urls',aes_gcm:'aes',hmac_sha256:'hmac',
     string_utils:'case',csv2json:'csv',regex_tester:'regex'};
   if(Array.isArray(old)&&old.some(w=>w?.input)){
     for(const ws of old){
-      if(!ws||typeof ws.input!=='string')continue;
+      if(!ws||typeof ws.input!=='string'||!ws.input)continue;
       const id=Object.hasOwn(aliases,ws.algo)?aliases[ws.algo]:ws.algo;
       if(!Object.hasOwn(catalog,id)||['jwt','passgen','aes','hmac'].includes(id))continue;
       const tab=makeTab(id);
@@ -68,8 +75,7 @@ function restoreSession(){
       tabs.push(tab);
     }
   }
-  if(!tabs.length){
-    tabs.push(makeTab('json'));
-    sample(current());current().seen=true;
-  }
+  if(before===tabs.length)return notify('No compatible saved tabs were found');
+  activate(before);
+  notify('Restored '+(tabs.length-before)+' saved tab(s)');
 }

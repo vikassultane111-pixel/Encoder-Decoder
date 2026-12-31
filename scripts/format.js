@@ -42,7 +42,7 @@ function syncFormats(d){
   const selected=input?d.inStyle:jsonStyle(d);
   const direction=input?'in':'out';
   const format=(style,title)=>`<button data-act="format-${direction}" data-val="${style}"
-    aria-label="${title}" aria-pressed="${selected===style}" data-tip="${title}${input?' input':''}">${icon(style,20)}</button>`;
+    aria-label="${title}${input?' input':''}" aria-pressed="${selected===style}" data-tip="${title}${input?' input':''}">${icon(style,20)}</button>`;
   const swap=d.tool==='diff'||d.tool==='json'||catalog[d.tool].modes===basicModes||['gzip','deflate','aes','defang'].includes(d.tool);
   const move=swap?'Swap input and output':'Use output as input';
   const showSwap=!['time','jwt','uuid','passgen'].includes(d.tool);
@@ -70,7 +70,7 @@ function formatInput(style){
     const field=$('input');
     field.value=value;field.scrollTop=0;field.scrollLeft=0;
     d.input=value;d.sample=false;
-    alignLines('input');updateStats();queueRun();
+    alignLines('input');syncControls();queueRun();
   }catch(e){notify(e.message);}
 }
 function formatOutput(style){

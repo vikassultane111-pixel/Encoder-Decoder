@@ -9,7 +9,7 @@
  --selected:#fff;--shadow:0 2px 4px #0d1f3410;
  --mono:"DM Mono",Consolas,ui-monospace,monospace;
  --nav:clamp(216px,16.55vw,284px);--gutter:clamp(12px,1vw,20px);--pad:clamp(14px,1.28vw,24px);
- --ui:clamp(14px,1.1vw,19px);--editor-size:16px;--row:clamp(38px,4.95vh,47px);
+ --ui:clamp(14.5px,1.14vw,19px);--editor-size:16px;--row:clamp(38px,4.95vh,47px);
  --control:clamp(36px,2.42vw,42px);--side-bg:#1c2023;
 }
 :root[data-theme=dark]{

@@ -44,11 +44,15 @@ function bindField(id,prop){
   if(!field)return;
   const d=current();
   field.value=d[prop];
+  // A native paste replaces the untouched example in a single undoable edit.
+  field.onpaste=()=>{
+    if(d.sample&&field.selectionStart===field.selectionEnd)field.select();
+  };
   field.oninput=()=>{
     d[prop]=field.value;
     d.sample=false;d.inStyle='';
     if(d.tool==='diff')showDiff();
-    else{alignLines(id);updateStats();queueRun();}
+    else{alignLines(id);syncControls();queueRun();}
   };
   field.onscroll=()=>{
     const mirror=$(id+'-mirror');
@@ -74,7 +78,7 @@ function panel(side){
     ${first?'<button data-act="sample" id="example" hidden>Load sample</button>':'<span id="status" role="status" hidden></span>'}
   </section>`;
 }
-function updateStats(){
+function syncControls(){
   const d=current();
   $('example').hidden=Boolean(d.input);
   syncFormats(d);
@@ -88,7 +92,7 @@ function showDiff(){
   const d=current(),a=d.input.split('\n'),b=d.second.split('\n'),diffs=new Set();
   for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])diffs.add(i);
   alignLines('input',diffs);alignLines('second',diffs);
-  updateStats();
+  syncControls();
   if(Math.max(d.input.length,d.second.length)>220000)setStatus(`${diffs.size} lines differ`);
   else setStatus(diffs.size?`${diffs.size} differing line${diffs.size===1?'':'s'}`:'Identical',diffs.size?'':'ok');
 }
@@ -108,7 +112,7 @@ function outputView(d){
     }else if(d.tool==='jwt')setStatus(d.signature,d.signature==='Signature verified'?'ok':'');
     else setStatus(d.tool==='json'?(d.mode?'Minified':'Beautified'):d.tool==='time'?'Converted':tool.modes===basicModes?(d.mode?'Decoded':'Encoded'):'Complete','ok');
   }
-  updateStats();
+  syncControls();
 }
 function extraField(d){
   const opt=catalog[d.tool].option;
@@ -136,7 +140,7 @@ function showWorkspace(){
     $('parameter').oninput=e=>{d[p]=e.target.value;queueRun();};
   }
   bindInspectors(d);
-  updateStats();
+  syncControls();
   if(d.tool==='diff')showDiff();
   else if(d.dirty||['jwt','time'].includes(d.tool))runNow();
   else outputView(d);

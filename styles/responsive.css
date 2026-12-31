@@ -47,7 +47,7 @@
  .rail.empty{border:0;border-top:1px solid var(--edge)}
  .rail .swap svg{transform:rotate(90deg)}
  .rail button:after{top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%)}
- .panels .panel .code{--indent:45px;--y:10px;font-size:calc(var(--editor-size) - 1px)}
+ .panels #inPanel .code,.panels #outPanel .code{--indent:42px;--y:10px;font-size:calc(var(--editor-size) - 1px)}
  .panels .line:before{width:calc(var(--indent) - 1.4em)}
  .field{font-size:12px;margin:4px 0}
  .field input{height:32px}
@@ -68,6 +68,8 @@
 @media(max-width:600px){
  .crumb,.slash{display:none}
  .app-actions .primary svg{display:none}
+ .panelhead .pane-action{min-width:35px}
+ .rail{--control:40px}
  dialog,dialog.large{padding:17px;gap:12px}
  dialog.more-menu{padding:7px}
  .picker-body{display:flex;flex-direction:column;gap:9px}
@@ -88,7 +90,7 @@
 }
 @media(max-height:540px){
  #main{overflow:auto}
- #workspace{min-height:240px}
+ #workspace{min-height:254px}
  .panelhead{height:40px}
 }
 @media(max-height:540px) and (max-width:730px){

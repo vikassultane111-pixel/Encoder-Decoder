@@ -84,8 +84,9 @@ function settings(){
     <label>Word wrap ${switcher('wrap',[['true','On'],['false','Off']])}</label>
     <label>Auto-convert ${switcher('auto',[['true','On'],['false','Off']])}</label>
     <label>Remember drafts ${switcher('remember',[['true','On'],['false','Off']])}</label>
-    <p>Drafts stay in this tab until you close it. Turn on Remember drafts to keep them in this browser. Keys and JWT Inspector entries are excluded.</p>
-    <div class="credit">DecoderX Pro · Mr Shiva ${action('dismiss','','Done','Done','primary')}</div>
+    <p>By default, reloading clears new drafts. Remember drafts saves input text locally on this device. Key fields, JWT, cURL, AES, HMAC and password drafts are excluded.</p>
+    ${legacyAvailable()?action('restore-legacy','recent','Import previous tabs','Import previous tabs','outline'):''}
+    <div class="credit"><span>Mr Shiva · <a href="https://83fd6d72.decoderx.pages.dev/" target="_blank" rel="noopener noreferrer">Previous version</a></span> ${action('dismiss','','Done','Done','primary')}</div>
   </div>`);
 }
 let section='pins';
@@ -104,7 +105,7 @@ function fillLibrary(){
    `<select id="groupPicker" aria-label="Browse category">${categoryList.map(([key,[label]])=>`<option value="${key}" ${section===key?'selected':''}>${label}</option>`).join('')}</select>`;
   $('groupPicker').onchange=e=>{section=e.target.value;$('query').value='';fillLibrary();};
   const matches=t=>[t.name,t.id,groups[t.group][0],t.description,miniNames[t.id]||'',...t.modes].join(' ').toLowerCase().includes(q);
-  let list=q?toolList.filter(matches):section==='pins'?prefs.pins.map(id=>catalog[id]):section==='recent'?recent.map(id=>catalog[id]):toolList.filter(t=>t.group===section);
+  const list=q?toolList.filter(matches):section==='pins'?prefs.pins.map(id=>catalog[id]):section==='recent'?recent.map(id=>catalog[id]):toolList.filter(t=>t.group===section);
   $('library').innerHTML=list.length?list.map(t=>{
     const saved=prefs.pins.includes(t.id);
     return `<div class="toolrow ${saved?'saved':''}">
@@ -116,14 +117,19 @@ function fillLibrary(){
 function applySetting(key,value){
   const d=current();
   prefs[key]=(key==='font'&&value!=='auto')||(key==='indent'&&value!=='tab')?Number(value):['auto','nums','wrap','remember'].includes(key)?value==='true':value;
-  if(key==='auto'&&prefs.auto&&d.waiting)d.dirty=true;
+  if(key==='remember'&&!prefs.remember){
+    try{localStorage.removeItem(draftsKey);}catch{notify('Could not remove saved drafts');}
+  }
+  if(key==='auto'&&prefs.auto){
+    for(const tab of tabs)for(const item of Object.values(tab.drafts))if(item.waiting)item.dirty=true;
+  }
   if(key==='indent'){
     for(const tab of tabs)for(const draft of Object.values(tab.drafts)){
       draft.indent=prefs.indent;
       if(draft.tool==='json'||draft.style==='pretty')draft.dirty=true;
     }
     if(d.inStyle==='pretty')formatInput('pretty');
-    
+
   }
   savePrefs();saveSession();draw();settings();
 }

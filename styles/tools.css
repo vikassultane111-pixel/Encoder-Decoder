@@ -75,3 +75,6 @@ dialog.large::backdrop,dialog::backdrop{background:#0509147a;backdrop-filter:blu
 .json-block pre{font-size:var(--editor-size);line-height:1.5;tab-size:4}
 @media(hover:none){.pin{opacity:1}}
 
+
+.credit a{color:var(--accent);text-decoration:none}
+.credit a:hover{text-decoration:underline}
